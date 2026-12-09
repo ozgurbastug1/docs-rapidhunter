@@ -1,0 +1,181 @@
+// *****************************************************************************
+// Recipe: Momentum Rotation
+// *****************************************************************************
+// Hold the five found assets with the strongest momentum. Places follow the
+// custom score, and an asset that falls behind is sold, which frees its place
+// for a stronger one. Custom scoring is experimental: run this in fake mode.
+// Companion to docs/015-recipes/080-momentum-rotation.md.
+// *****************************************************************************
+{
+  "portfolioAsset": "USDT",
+  "useBuySide": true,
+  "useSellSide": true,
+  "fakeMode": true,
+  "insistBuySideIfHold": false,
+  "radarHours": 0,
+
+  "dynamic": {
+    "enabled": true,
+    "duplex": false,
+    "priceMin": 1e-8,
+    "priceMax": "+",
+    "volumeMin": 1000000,    // USDT traded in a day, so only liquid pairs are found
+    "volumeMax": "+",
+    "spreadMin": 1e-8,
+    "spreadMax": 0.5,        // % - skip pairs with a wide book
+    "maxAssets": 5           // Five places, held by the strongest momentum
+  },
+
+  "budget": {
+    "portfolio": "100%",
+    "dust": 1,
+    "default": {
+      "compete": "20%",      // A fifth of the portfolio for each of the five places
+      "max": "+",
+      "tolerance": 0,
+      "keep": 0
+    }
+  },
+
+  "metricsConstant": {
+    "topPlaces": 5,          // Buy only within the top five, as many as there are places
+    "exitRank": 7,           // Sell once an asset falls behind rank 7
+    "minMomentum": 0         // Buy above it, sell below it
+  },
+
+  "metricsSimple": {
+    "marketSummary": {
+      "bestBid": true,
+      "bestAsk": true
+    },
+    "scoring": {             // Where the asset stands by the custom score, only with custom scoring on
+      "rank": true,          // 1 is the strongest momentum among the found assets
+      "isSelected": true     // 1 while the asset holds a place, otherwise 0
+    }
+  },
+
+  "metricsPlatform": {
+    "momentum": {                                         // Percentage change over 25 four-hour candles, so about four days
+      "use": "markets.marketIndicators.changePct25_val",
+      "override": { "interval": "4h" }
+    }
+  },
+
+  "scoringCustom": {
+    "enabled": true,
+    "partition": { "enabled": false },
+    "sortBy": "momentum",    // Places and ranks follow the momentum
+    "sortIn": "desc",        // The strongest first
+    "sortUnknownLast": true  // An asset without a momentum yet takes a place last, and reads no rank
+  },
+
+  "limitsSimple": {
+    "innerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 0, "side": "buy"  },
+    "outerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 3, "side": "buy"  },
+    "innerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 0, "side": "sell" },
+    "outerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 3, "side": "sell" }
+  },
+
+  "ordersLimitSimple": {
+    "leaderBuy": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "buy"
+    },
+    "rotateSell": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "sell"
+    }
+  },
+
+  "actionsSimple": {          // Simple actions must be declared before a state can route to them
+    "misc": {
+      "skip": true            // Leave the asset untouched this round
+    }
+  },
+
+  "actionsCompetition": {
+    "leaderBid": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerBuy"],
+      "limitsOuter": ["outerBuy"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["leaderBuy"]
+    },
+    "rotateAsk": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerSell"],
+      "limitsOuter": ["outerSell"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["rotateSell"]
+    }
+  },
+
+  "states": {
+    "checkTop": {                                        // Buying starts here: only an asset within the top places goes on
+      "check":     "scoring.rank <= topPlaces",
+      "onTrue":    "checkMomentum",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    },
+    "checkMomentum": {                                   // ...and only while its momentum is above the floor
+      "check":     "momentum > minMomentum",
+      "onTrue":    "leaderBid",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"                           // No momentum yet, so nothing is bought
+    },
+    "checkPlace": {                                      // Selling starts here: an asset that lost its place leaves
+      "check":     "scoring.isSelected < 1",
+      "onTrue":    "rotateAsk",
+      "onFalse":   "checkMomentumExit",
+      "onUnknown": "misc.skip"
+    },
+    "checkMomentumExit": {                               // An asset whose momentum turned below the floor leaves
+      "check":     "momentum < minMomentum",
+      "onTrue":    "rotateAsk",
+      "onFalse":   "checkRank",
+      "onUnknown": "misc.skip"                           // No momentum to judge by, so nothing is sold on the rank
+    },
+    "checkRank": {                                       // An asset that fell behind the exit rank leaves, freeing its place
+      "check":     "scoring.rank > exitRank",
+      "onTrue":    "rotateAsk",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    }
+  },
+  "stateBeginBuy":  "checkTop",
+  "stateBeginSell": "checkPlace",
+
+  "rateLimitations": {
+    "sec": 0.1,
+    "min": "+",
+    "hour": "+",
+    "day": "+"
+  },
+
+  "console": {
+    "level": "competing"
+  },
+
+  "errorHandling": {                // Pause a failing asset briefly rather than stopping the strategy
+    "enabled": true,
+    "roundPauseThreshold": "25%",
+    "always": {
+      "enabled": true,
+      "assets": "all",
+      "endpointOnly": false,
+      "skipAndScheduleSecs": 60
+    }
+  }
+}

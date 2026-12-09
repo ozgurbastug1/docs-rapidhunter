@@ -1,0 +1,189 @@
+// *****************************************************************************
+// Recipe: Trend Hold with a Trailing Exit
+// *****************************************************************************
+// Buy while the four hour trend is up and the price has not run away from its
+// fast average; hold, and sell on the first of three exits: a loss stop under
+// the average buy price, a trailing exit under the day's high once in profit,
+// or the trend turning down.
+// Companion to docs/015-recipes/060-trend-hold-trailing-exit.md.
+// *****************************************************************************
+{
+  "portfolioAsset": "USDT",
+  "useBuySide": true,
+  "useSellSide": true,
+  "fakeMode": true,
+  "insistBuySideIfHold": false,
+  "radarHours": 0,
+
+  "fixed": {
+    "enabled": true,
+    "assetsSpecific": ["BTC", "ETH", "SOL"]
+  },
+
+  "budget": {
+    "portfolio": "100%",
+    "dust": 1,
+    "default": {
+      "compete": 30,               // The position per asset: a full one leaves the buy side nothing to place
+      "max": 30,
+      "tolerance": 0,
+      "keep": 0
+    }
+  },
+
+  "metricsConstant": {
+    "entryGap":     1.0,           // Buy only while the ask is at most this far above the fast average, in percent
+    "stopLossPct": -6.0,           // Sell when the bid is this far under the average buy price, in percent
+    "trailPct":    -4.0            // Once in profit, sell when the bid is this far under the day's high, in percent
+  },
+
+  "metricsPlatform": {
+    "emaFast": {                                       // The fast average of the four hour candles
+      "use": "markets.marketIndicators.ema9_val",
+      "override": { "interval": "4h" }
+    },
+    "emaSlow": {                                       // The slow one: the trend is up while the fast one is above it
+      "use": "markets.marketIndicators.ema21_val",
+      "override": { "interval": "4h" }
+    }
+  },
+
+  "metricsSimple": {
+    "marketSummary": {
+      "bestBid": true,
+      "bestAsk": true,
+      "lastPrice": { "approximate": true }
+    },
+    "balance": {
+      "avgBuyPrice": true,
+      "converted_total": true
+    }
+  },
+
+  "metricsFunctional": {
+    // How far the ask sits above the fast average, in percent
+    "entryRoom": "100.0 * (marketSummary.bestAsk / emaFast) - 100.0",
+
+    // How far the bid sits from the average buy price, in percent, negative under it
+    "fromBasis": "100.0 * (marketSummary.bestBid / balance.avgBuyPrice) - 100.0"
+  },
+
+  "metricsTemporal": {
+    "dayPrice": {
+      "use":         "marketSummary.lastPrice",
+      "binSecs":     900,          // Fifteen minute bins
+      "counts":      96,           // 96 bins of fifteen minutes, so the last day
+      "minimumBins": 4,            // Values after the first hour
+      "calculate": {
+        "fromPeak": "100.0 * (marketSummary.bestBid / high) - 100.0" // How far the bid sits under the window's highest price, in percent
+      }
+    }
+  },
+
+  "limitsSimple": {
+    "innerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 0, "side": "buy"  },
+    "outerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 3, "side": "buy"  },
+    "innerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 0, "side": "sell" },
+    "outerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 3, "side": "sell" }
+  },
+
+  "ordersLimitSimple": {
+    "trendBuy": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "buy"
+    },
+    "exitSell": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "sell"
+    }
+  },
+
+  "actionsSimple": {          // Simple actions must be declared before a state can route to them
+    "misc": {
+      "skip": true            // Leave the asset untouched this round
+    }
+  },
+
+  "actionsCompetition": {
+    "enterTrend": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerBuy"],
+      "limitsOuter": ["outerBuy"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["trendBuy"]
+    },
+    "exitTrend": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerSell"],
+      "limitsOuter": ["outerSell"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["exitSell"]
+    }
+  },
+
+  "states": {
+    // The buy side: a strict entry, the trend up and the price near its fast average
+    "checkEntry": {
+      "check":     "emaFast > emaSlow && entryRoom >= 0.0 && entryRoom <= entryGap",
+      "onTrue":    "enterTrend",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    },
+
+    // The sell side: three looser exits, the first that holds sells
+    "checkStop": {
+      "check":     "fromBasis <= stopLossPct",
+      "onTrue":    "exitTrend",
+      "onFalse":   "checkTrail",
+      "onUnknown": "checkTrail"
+    },
+    "checkTrail": {
+      "check":     "fromBasis > 0.0 && dayPrice.fromPeak <= trailPct",
+      "onTrue":    "exitTrend",
+      "onFalse":   "checkTrend",
+      "onUnknown": "checkTrend"
+    },
+    "checkTrend": {
+      "check":     "emaFast < emaSlow",
+      "onTrue":    "exitTrend",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    }
+  },
+  "stateBeginBuy":  "checkEntry",
+  "stateBeginSell": "checkStop",
+
+  "rateLimitations": {
+    "sec": 0.1,
+    "min": "+",
+    "hour": "+",
+    "day": "+"
+  },
+
+  "console": {
+    "level": "competing"
+  },
+
+  "errorHandling": {                // Pause a failing asset briefly rather than stopping the strategy
+    "enabled": true,
+    "roundPauseThreshold": "25%",
+    "always": {
+      "enabled": true,
+      "assets": "all",
+      "endpointOnly": false,
+      "skipAndScheduleSecs": 60
+    }
+  }
+}

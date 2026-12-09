@@ -87,6 +87,8 @@ Varlık başına bir bütçeyle, kırk varlık bulan bir keşif kırk bütçeyi 
 
 - Pozitif bir tam sayı sınırdır. `"+"` ya da anahtarı hiç yazmamak sınır yok demektir.
 - Bakiyesi ya da açık alış emri olan bulunan bir varlık yerini önce korur; ardından zaten yeri olan bir varlık, filtrelerden geçtiği sürece yerini korur. Boş yerler hacmi en yüksek varlıklara gider. Hacimler değiştikçe yerler el değiştirmez; böylece emirler iptal edilip yeniden verilmez.
+- [Özel skorlama](090-custom-scoring.md#bulunan-varlıklar-için-yerler) açıkken, boş yerler ikinci turdan itibaren hacmi değil özel skoru izler: skorun kendi yönünde ve skoru olmayan varlıklar için kendi kuralıyla. Bakiyesi ya da açık alış emri olan bir varlık yine yerini korur, ama ikisi de olmayan bir varlık artık sırf yeri vardı diye onu korumaz: daha iyi skorlu bir varlık yeri alır. Böyle bir varlığın iptal edilecek emri yoktur, bu yüzden yerler her tur sıralamayı izleyebilir. Özel skorlama kapalıyken burada hiçbir şey değişmez.
+- İki okuma, profile bir varlığın nerede durduğunu söyler: bulunan varlıklar arasında özel skora göre sırası olan `scoring.rank` ve bir yeri olup olmadığını gösteren `scoring.isSelected`. İkisi de özel skorlama gerektirir. Satış yönü, [Momentum Rotasyonu](015-recipes/080-momentum-rotation.md) tarifinin yaptığı gibi, ilk sıraların dışına düşen bir varlıktan çıkmak için bunları kullanabilir. Bkz. [Basit Metrikler](040-metrics/020-simple-metrics.md#bir-varlığın-özel-skora-göre-nerede-durduğu).
 - Sınırın dışında kalan bir varlık alış yapmaz, ama elinde tuttuğu bakiye yine satılır.
 - Seçilmiş varlıklar (liste ile `fixed.enabled`) hiçbir zaman yer tutmaz ve sınırlanmaz.
 - Ayar sayfasında, varlıklarını kendisi bulan bir strateji için bu sınırı planın varlık limiti belirler.

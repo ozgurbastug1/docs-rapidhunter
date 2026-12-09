@@ -13,10 +13,14 @@ Bunları başlangıç şablonu olarak kullanın. Bir profili kopyalayın, parame
 | [Bütçe Ölçeklendirmeli DCA](030-dca-with-budget-scaling.md) | Birikim | Birkaç etiketli | Düşük-Orta | Uzun vadeli pozisyon inşası |
 | [Risk Yönetimli Grid](040-risk-managed-grid.md) | Grid alım-satım | Birkaç sabit | Orta | Aralık-bağlı varlıklarda devre kesicili tekrarlanabilir kâr |
 | [Borsalar Arası Kopukluk](050-cross-exchange-dislocation.md) | Göreli değer | Birkaç sabit büyük | Orta | Kendi borsanız diğer tüm borsalara göre ucuzken almak |
+| [Trailing Çıkışlı Trend Tutma](060-trend-hold-trailing-exit.md) | Trend takibi | 2–5 sabit | Orta | Bir trend boyunca pozisyon tutmak; zarar durdurma ve trailing çıkışla |
+| [Havuzdan Favori Varlıklar](070-favorite-assets.md) | Ortalamaya dönüş | Havuzda tutulan bir liste | Düşük | Yalnızca havuzunuzun listelediği varlıklarda işlem yapmak, yeniden yayına almadan değiştirilebilir |
+| [Momentum Rotasyonu](080-momentum-rotation.md) | Trend takibi | Çok sayıda dinamik, beşi tutulur | Orta-Yüksek | Bulunan varlıklardan en güçlülerini tutmak ve geride kalanlardan rotasyonla çıkmak |
+| [Grafik Göstergesi Sinyali](090-chart-indicator-signal.md) | Osilatör sinyali | Birkaç sabit | Orta | Her varlığı düğümün hesapladığı bir grafik göstergesine göre almak ve satmak |
 
 Yeniyseniz, **[Düşüşte Al](010-buy-the-dip.md)** ile başlayın — doğrudan [Başlangıç Rehberi](../012-getting-started.md) öğreticisinin üzerine kurulur.
 
-[Borsalar Arası Kopukluk](050-cross-exchange-dislocation.md) diğerlerinden ayrılır: borsanın yayımlamadığı veriyi okur, bu yüzden ondan önce [Platform Metrikleri](../040-metrics/025-platform-metrics.md)'ni okuyun.
+[Borsalar Arası Kopukluk](050-cross-exchange-dislocation.md) diğerlerinden ayrılır: borsanın yayımlamadığı veriyi okur, bu yüzden ondan önce [Platform Metrikleri](../040-metrics/025-platform-metrics.md)'ni okuyun. [Havuzdan Favori Varlıklar](070-favorite-assets.md) bir havuz direktifi okur; aynı sayfa onu da anlatır. [Momentum Rotasyonu](080-momentum-rotation.md) bir platform göstergesi de okur ve varlıklarını deneysel olan [özel skorlama](../090-custom-scoring.md) ile sıralar. [Grafik Göstergesi Sinyali](090-chart-indicator-signal.md) sinyalini [Grafik Metrikleri](../040-metrics/027-chart-metrics.md)'nden okur.
 
 ## Her tarif neler içerir
 

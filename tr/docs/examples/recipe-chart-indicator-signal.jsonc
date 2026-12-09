@@ -1,0 +1,158 @@
+// *****************************************************************************
+// Tarif: Grafik Göstergesi Sinyali
+// *****************************************************************************
+// Taranan her varlığı, 1h mumlardaki Stochastic RSI düşükken al ve yüksek olup
+// pozisyon kârdayken sat. Gösterge düğümde platformun mumlarından hesaplanır, bu
+// yüzden script'e ya da pakete gerek yoktur.
+// docs/015-recipes/090-chart-indicator-signal.md ile eşleniktir.
+// *****************************************************************************
+{
+  "portfolioAsset": "USDT",
+  "useBuySide": true,
+  "useSellSide": true,
+  "fakeMode": true,
+  "insistBuySideIfHold": false,
+  "radarHours": 0,
+
+  "fixed": {
+   
+    "enabled": true,
+    "assetsSpecific": ["BTC", "ETH", "SOL"]
+  },
+
+  "budget": {
+    "portfolio": "100%",
+    "dust": 1,
+    "default": {
+      "compete": 30,
+      "max": 30,
+      "tolerance": 0,
+      "keep": 0
+    }
+  },
+
+  "metricsConstant": {
+    "oversold":   20,        // Bu okumanın altında al (gösterge 0 ile 100 arasında çalışır)
+    "overbought": 80,        // Bu okumanın üstünde sat, kârdayken
+    "minProfitPct": 0.5      // Satışın ortalama alış fiyatının % kaç üstünde olması gerektiği
+  },
+
+  "metricsSimple": {
+    "marketSummary": {
+      "bestBid": true,
+      "bestAsk": true,
+      "lastPrice": { "approximate": true }
+    },
+    "balance": {
+      "avgBuyPrice": true,
+      "converted_total": true
+    }
+  },
+
+  "metricsChart": {
+    "stochHour": {           // Grafik metriğini keyfi olarak "stochHour" diye adlandır
+      "indicator": "stochasticRsi",
+      "interval": "1h",      // 1h mumlar, ilk turdan hazır
+      "params": { "period": 14 }
+    }
+  },
+
+  "limitsSimple": {
+    "innerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 0, "side": "buy"  },
+    "outerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 3, "side": "buy"  },
+    "innerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 0, "side": "sell" },
+    "outerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 3, "side": "sell" }
+  },
+
+  "ordersLimitSimple": {
+    "scoopBuy": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "buy"
+    },
+    "scoopSell": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "sell"
+    }
+  },
+
+  "actionsSimple": {          // Bir durum yönlendirmeden önce basit aksiyonlar tanımlanmalıdır
+    "misc": {
+      "skip": true            // Varlığa bu tur dokunma
+    }
+  },
+
+  "actionsCompetition": {
+    "scoopBid": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerBuy"],
+      "limitsOuter": ["outerBuy"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["scoopBuy"]
+    },
+    "scoopAsk": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerSell"],
+      "limitsOuter": ["outerSell"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["scoopSell"]
+    }
+  },
+
+  "states": {
+    "checkBuy": {
+      "check":     "stochHour < oversold",
+      "onTrue":    "scoopBid",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    },
+    "checkHigh": {
+      "check":     "stochHour > overbought",
+      "onTrue":    "checkProfit",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    },
+    "checkProfit": {
+      "check":     "100 * (marketSummary.bestBid / balance.avgBuyPrice) - 100 >= minProfitPct",
+      "onTrue":    "scoopAsk",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    }
+  },
+  "stateBeginBuy":  "checkBuy",
+  "stateBeginSell": "checkHigh",
+
+  "rateLimitations": {
+    "sec": 0.1,
+    "min": "+",
+    "hour": "+",
+    "day": "+"
+  },
+
+  "console": {
+   
+    "level": "competing"
+  },
+
+  "errorHandling": {                // Hata veren bir varlığı stratejiyi durdurmak yerine kısa süre duraklat
+    "enabled": true,
+    "roundPauseThreshold": "25%",
+    "always": {
+      "enabled": true,
+      "assets": "all",
+      "endpointOnly": false,
+      "skipAndScheduleSecs": 60
+    }
+  }
+}

@@ -56,7 +56,7 @@ Complete profile: [`docs/examples/recipe-buy-the-dip.jsonc`](../examples/recipe-
 
 **Two states, two paths.** On every scan, `checkBuy` evaluates the temporal change. If we are in a dip, dispatch the buy [competition action](../140-glossary.md#competition-action) (`scoopBid`). If not, fall through to `checkSell`, which compares the current best bid to our `balance.avgBuyPrice` (i.e. average price across our actual trade history). If we are up enough, dispatch the sell action.
 
-**Why temporal change vs storing the high.** Rapid Hunter does not have user-writable state across rounds — but it does have temporal metrics, which *are* round-spanning state. We get "remember the price an hour ago" for free.
+**Why temporal change vs storing the high.** Rapid Hunter does not have user-writable state across rounds — but it does have temporal metrics, which *are* round-spanning state. We get "remember the price an hour ago" for free. For a position held across many rounds, with a stop and a trailing exit, see [Trend Hold with a Trailing Exit](060-trend-hold-trailing-exit.md).
 
 **Why `balance.avgBuyPrice` for take-profit.** Comparing best bid to your actual buy basis (rather than a fixed price) makes the strategy robust across multiple fills at different prices.
 

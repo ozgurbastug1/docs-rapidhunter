@@ -95,13 +95,13 @@ graph TD
 
 You define them in this order in your profile. A state's `check` expression can reference any metric; an action can use any limit or order distribution; a limit can use any metric. The dotted arrows show that states pull data from metrics and dispatch actions.
 
-There are eight kinds of metric, layered by what they can depend on:
+There are nine kinds of metric, layered by what they can depend on:
 
 ```
-constant → simple → platform → derived → functional → temporal → alternative → final
+constant → simple → platform → chart → derived → functional → temporal → alternative → final
 ```
 
-Each kind can use everything to its left. Constants are just numbers you name; simple metrics fetch fresh data from the exchange; platform metrics fetch values the platform already holds, such as cross-exchange aggregates; derived metrics tweak simple-metric parameters; functional metrics combine metrics with math; temporal metrics track other metrics over a moving time window; alternatives provide fallbacks for missing values; final metrics compose everything into a single expression.
+Each kind can use everything to its left. Constants are just numbers you name; simple metrics fetch fresh data from the exchange; platform metrics fetch values the platform already holds, such as cross-exchange aggregates; chart metrics work out chart indicators (averages, oscillators, bands, candlestick patterns) on the node from the platform's candles; derived metrics tweak simple-metric parameters; functional metrics combine metrics with math; temporal metrics track other metrics over a moving time window; alternatives provide fallbacks for missing values; final metrics compose everything into a single expression.
 
 ## State machines
 

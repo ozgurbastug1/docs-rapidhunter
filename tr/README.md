@@ -16,6 +16,10 @@ TradeMire Rapid Hunter, sabit ya da dinamik olarak birden fazla varlıkta kapı�
    3. [Bütçe Ölçeklendirmeli DCA](docs/015-recipes/030-dca-with-budget-scaling.md)
    4. [Risk Yönetimli Grid](docs/015-recipes/040-risk-managed-grid.md)
    5. [Borsalar Arası Kopukluk](docs/015-recipes/050-cross-exchange-dislocation.md)
+   6. [Trailing Çıkışlı Trend Tutma](docs/015-recipes/060-trend-hold-trailing-exit.md)
+   7. [Havuzdan Favori Varlıklar](docs/015-recipes/070-favorite-assets.md)
+   8. [Momentum Rotasyonu](docs/015-recipes/080-momentum-rotation.md)
+   9. [Grafik Göstergesi Sinyali](docs/015-recipes/090-chart-indicator-signal.md)
 6. [Portföy Varlığı ve Alış/Satış Aktivasyonu](docs/020-portfolio-and-activation.md)
 7. [Varlıklar ve Bütçe](docs/030-assets-and-budget.md)
 8. [Metrikler](docs/040-metrics/README.md)
@@ -23,11 +27,13 @@ TradeMire Rapid Hunter, sabit ya da dinamik olarak birden fazla varlıkta kapı�
    2. [Basit Metrikler](docs/040-metrics/020-simple-metrics.md)
    3. [Platform Metrikleri](docs/040-metrics/025-platform-metrics.md)
    4. [Platform Metrikleri Referansı](docs/040-metrics/026-platform-metrics-reference.md)
-   5. [Türetilmiş Metrikler](docs/040-metrics/030-derived-metrics.md)
-   6. [Fonksiyonel Metrikler](docs/040-metrics/040-functional-metrics.md)
-   7. [Zamansal Metrikler](docs/040-metrics/050-temporal-metrics.md)
-   8. [Alternatif Metrikler](docs/040-metrics/060-alternative-metrics.md)
-   9. [Final Metrikler](docs/040-metrics/070-final-metrics.md)
+   5. [Grafik Metrikleri](docs/040-metrics/027-chart-metrics.md)
+   6. [Grafik Göstergeleri Referansı](docs/040-metrics/028-chart-indicators-reference.md)
+   7. [Türetilmiş Metrikler](docs/040-metrics/030-derived-metrics.md)
+   8. [Fonksiyonel Metrikler](docs/040-metrics/040-functional-metrics.md)
+   9. [Zamansal Metrikler](docs/040-metrics/050-temporal-metrics.md)
+   10. [Alternatif Metrikler](docs/040-metrics/060-alternative-metrics.md)
+   11. [Final Metrikler](docs/040-metrics/070-final-metrics.md)
 9. [Limitler](docs/050-limits.md)
 10. [Emir Dağılımları](docs/060-order-distributions.md)
 11. [Aksiyonlar](docs/070-actions.md)
@@ -53,6 +59,10 @@ Her çalıştırılabilir profil [`docs/examples/`](docs/examples/) altında yer
 - [`recipe-dca-with-budget-scaling.jsonc`](docs/examples/recipe-dca-with-budget-scaling.jsonc) — bkz. [Bütçe Ölçeklendirmeli DCA](docs/015-recipes/030-dca-with-budget-scaling.md).
 - [`recipe-risk-managed-grid.jsonc`](docs/examples/recipe-risk-managed-grid.jsonc) — bkz. [Risk Yönetimli Grid](docs/015-recipes/040-risk-managed-grid.md).
 - [`recipe-cross-exchange-dislocation.jsonc`](docs/examples/recipe-cross-exchange-dislocation.jsonc) — bkz. [Borsalar Arası Kopukluk](docs/015-recipes/050-cross-exchange-dislocation.md).
+- [`recipe-trend-hold-trailing-exit.jsonc`](docs/examples/recipe-trend-hold-trailing-exit.jsonc) - bkz. [Trailing Çıkışlı Trend Tutma](docs/015-recipes/060-trend-hold-trailing-exit.md).
+- [`recipe-favorite-assets.jsonc`](docs/examples/recipe-favorite-assets.jsonc) - bkz. [Havuzdan Favori Varlıklar](docs/015-recipes/070-favorite-assets.md).
+- [`recipe-momentum-rotation.jsonc`](docs/examples/recipe-momentum-rotation.jsonc) - bkz. [Momentum Rotasyonu](docs/015-recipes/080-momentum-rotation.md).
+- [`recipe-chart-indicator-signal.jsonc`](docs/examples/recipe-chart-indicator-signal.jsonc) - bkz. [Grafik Göstergesi Sinyali](docs/015-recipes/090-chart-indicator-signal.md).
 - [`example-platform-indicators.jsonc`](docs/examples/example-platform-indicators.jsonc) — bkz. [Platform Metrikleri › Teknik göstergeler](docs/040-metrics/025-platform-metrics.md#teknik-göstergeler).
 
 ## Bölüm II — Spot Ötesi (ileri düzey)

@@ -6,6 +6,8 @@ Her satır, platform metriği olarak tanımlayabileceğiniz bir değerdir. İlk 
 
 Yazarın vereceği sütunu, o değer için tanımınızın belirtmesi gerekenlerdir. Yalnızca sizden başka kimsenin yapamayacağı seçimleri listeler - taranan varlık ya da çift turdan doldurulur, sayfalama ve sıralama da sizin yerinize seçilir; dolayısıyla hiçbiri elle yazılmaz. Borsa yalnızca sütunun evet dediği yerde sabitlenebilir; bu da değerin borsa başına yayımlandığı ya da hem birleşik hem borsa borsa yayımlandığı yerdir. Borsanın zorunlu bir seçici olduğu yerde borsayı sabitlemek onu vermenin yoludur; dolayısıyla borsa anahtarını iki kez yazmaya gerek kalmaz.
 
+Hız sınırı sütunu, bu sayfa üretildiğinde platformun her değer için izin verdiği dakika başına çağrıları gösterir. Sınırlar değişir; güncel değerler için [Platform API sayfasına](https://trademire.ai/papi.html) bakın.
+
 ## Türe göre indirgeme operatörleri
 
 | Tür | Operatörler | Sonuç |
@@ -13,8 +15,10 @@ Yazarın vereceği sütunu, o değer için tanımınızın belirtmesi gerekenler
 | `number` | gerekmez | değerin kendisi |
 | `boolean` | gerekmez | sıfır ya da bir |
 | `string` | `equals`, `oneOf`, `length`, `toNumber` | sıfır ya da bir, ya da okunan sayı |
-| `array` | `count`, `sum`, `avg`, `min`, `max`, `at`, `contains` | bir sayı |
-| `object` | önce `path`, sonra dönüşen türün operatörlerinden biri | bir sayı |
+| `array` | `count`, `sum`, `avg`, `min`, `max`, `at`, `contains`, `has` | bir sayı |
+| `object` | tek başına `has` ya da önce `path`, sonra dönüşen türün operatörlerinden biri | bir sayı |
+
+`has` bir girdiyi adlandırır; küme onu tutuyorsa bir, tutmuyorsa sıfır verir. Bir havuz direktifi gibi tüm tur için aynı olan bir okumada, `"has": "{asset}"` ya da `path` içindeki bir `{asset}` adımı, taranan varlığın girdisini seçer.
 
 ## Kategoriler
 
@@ -56,8 +60,8 @@ Yardım yolu: `/assets/help`
 | `assets.assetGet.dominance` | `asset-get[":symbol"]` | `dominance` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
 | `assets.assetGet.nrOfExchanges` | `asset-get[":symbol"]` | `nrOfExchanges` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
 | `assets.assetGet.sourceDelaySecs` | `asset-get[":symbol"]` | `sourceDelaySecs` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
-| `assets.assetGet.limits` | `asset-get[":symbol"]` | `limits` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | - | - | 30 / dk | tekil |
-| `assets.assetGet.chains` | `asset-get[":symbol"]` | `chains` | `array` | `object` | count, sum, avg, min, max, at, contains | - | - | 30 / dk | tekil |
+| `assets.assetGet.limits` | `asset-get[":symbol"]` | `limits` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | - | - | 30 / dk | tekil |
+| `assets.assetGet.chains` | `asset-get[":symbol"]` | `chains` | `array` | `object` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | tekil |
 | `assets.assetGet.limits.precision` | `asset-get[":symbol"].limits` | `precision` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
 | `assets.assetGet.limits.orderMin` | `asset-get[":symbol"].limits` | `orderMin` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
 | `assets.assetGet.limits.orderMax` | `asset-get[":symbol"].limits` | `orderMax` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
@@ -81,13 +85,13 @@ Yardım yolu: `/assets/help`
 | `assets.assetProfile.supplyCirculating` | `asset-profile[":symbol"]` | `supplyCirculating` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
 | `assets.assetProfile.supplyTotal` | `asset-profile[":symbol"]` | `supplyTotal` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
 | `assets.assetProfile.supplyMax` | `asset-profile[":symbol"]` | `supplyMax` | `number` | - | gerekmez | - | - | 30 / dk | tekil |
-| `assets.assetProfile.urls` | `asset-profile[":symbol"]` | `urls` | `array` | `object` | count, sum, avg, min, max, at, contains | - | - | 30 / dk | tekil |
-| `assets.assetProfile.tags` | `asset-profile[":symbol"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains | - | - | 30 / dk | tekil |
-| `assets.assetProfile.ratings` | `asset-profile[":symbol"]` | `ratings` | `array` | `object` | count, sum, avg, min, max, at, contains | - | - | 30 / dk | tekil |
+| `assets.assetProfile.urls` | `asset-profile[":symbol"]` | `urls` | `array` | `object` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | tekil |
+| `assets.assetProfile.tags` | `asset-profile[":symbol"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | tekil |
+| `assets.assetProfile.ratings` | `asset-profile[":symbol"]` | `ratings` | `array` | `object` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | tekil |
 | `assets.assetOhlc.symbol` | `asset-ohlc[":symbol"]` | `symbol` | `string` | - | equals, oneOf, length, toNumber | `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `assets.assetOhlc.interval` | `asset-ohlc[":symbol"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `assets.assetOhlc.series` | `asset-ohlc[":symbol"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains | `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `assets.assetOhlc.summary` | `asset-ohlc[":symbol"]` | `summary` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `assets.assetOhlc.series` | `asset-ohlc[":symbol"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `assets.assetOhlc.summary` | `asset-ohlc[":symbol"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `assets.assetIndicators.symbol` | `asset-indicators[":symbol"]` | `symbol` | `string` | - | equals, oneOf, length, toNumber | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |
 | `assets.assetIndicators.interval` | `asset-indicators[":symbol"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |
 | `assets.assetIndicators.tComputed` | `asset-indicators[":symbol"]` | `tComputed` | `number` | - | gerekmez | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |
@@ -257,12 +261,12 @@ Yardım yolu: `/markets/help`
 | `markets.marketProfile.openTrading` | `market-profile[":pair"]` | `openTrading` | `boolean` | - | gerekmez | - | - | 30 / dk | tekil |
 | `markets.marketProfile.openApiTrading` | `market-profile[":pair"]` | `openApiTrading` | `boolean` | - | gerekmez | - | - | 30 / dk | tekil |
 | `markets.marketProfile.hasMarginTrading` | `market-profile[":pair"]` | `hasMarginTrading` | `boolean` | - | gerekmez | - | - | 30 / dk | tekil |
-| `markets.marketProfile.tags` | `market-profile[":pair"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains | - | - | 30 / dk | tekil |
+| `markets.marketProfile.tags` | `market-profile[":pair"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | tekil |
 | `markets.marketOhlc.pair` | `market-ohlc[":pair"]` | `pair` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `markets.marketOhlc.field` | `market-ohlc[":pair"]` | `field` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `markets.marketOhlc.interval` | `market-ohlc[":pair"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `markets.marketOhlc.series` | `market-ohlc[":pair"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `markets.marketOhlc.summary` | `market-ohlc[":pair"]` | `summary` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `markets.marketOhlc.series` | `market-ohlc[":pair"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `markets.marketOhlc.summary` | `market-ohlc[":pair"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `markets.marketIndicators.pair` | `market-indicators[":pair"]` | `pair` | `string` | - | equals, oneOf, length, toNumber | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |
 | `markets.marketIndicators.interval` | `market-indicators[":pair"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |
 | `markets.marketIndicators.tComputed` | `market-indicators[":pair"]` | `tComputed` | `number` | - | gerekmez | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |
@@ -442,15 +446,15 @@ Yardım yolu: `/exchanges/help`
 | `exchanges.exchangeProfile.description` | `exchange-profile[":exchangeKey"]` | `description` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeProfile.companyCountry` | `exchange-profile[":exchangeKey"]` | `companyCountry` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeProfile.companyYear` | `exchange-profile[":exchangeKey"]` | `companyYear` | `number` | - | gerekmez | `exchangeKey` | evet | 30 / dk | tekil |
-| `exchanges.exchangeProfile.capabilities` | `exchange-profile[":exchangeKey"]` | `capabilities` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `exchangeKey` | evet | 30 / dk | tekil |
-| `exchanges.exchangeProfile.urls` | `exchange-profile[":exchangeKey"]` | `urls` | `array` | `object` | count, sum, avg, min, max, at, contains | `exchangeKey` | evet | 30 / dk | tekil |
-| `exchanges.exchangeProfile.tags` | `exchange-profile[":exchangeKey"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains | `exchangeKey` | evet | 30 / dk | tekil |
-| `exchanges.exchangeProfile.ratings` | `exchange-profile[":exchangeKey"]` | `ratings` | `array` | `object` | count, sum, avg, min, max, at, contains | `exchangeKey` | evet | 30 / dk | tekil |
+| `exchanges.exchangeProfile.capabilities` | `exchange-profile[":exchangeKey"]` | `capabilities` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `exchangeKey` | evet | 30 / dk | tekil |
+| `exchanges.exchangeProfile.urls` | `exchange-profile[":exchangeKey"]` | `urls` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `exchangeKey` | evet | 30 / dk | tekil |
+| `exchanges.exchangeProfile.tags` | `exchange-profile[":exchangeKey"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains, has | `exchangeKey` | evet | 30 / dk | tekil |
+| `exchanges.exchangeProfile.ratings` | `exchange-profile[":exchangeKey"]` | `ratings` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeOhlc.exchangeKey` | `exchange-ohlc[":exchangeKey"]` | `exchangeKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeOhlc.field` | `exchange-ohlc[":exchangeKey"]` | `field` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeOhlc.interval` | `exchange-ohlc[":exchangeKey"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
-| `exchanges.exchangeOhlc.series` | `exchange-ohlc[":exchangeKey"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains | `exchangeKey`, `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
-| `exchanges.exchangeOhlc.summary` | `exchange-ohlc[":exchangeKey"]` | `summary` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `exchangeKey`, `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
+| `exchanges.exchangeOhlc.series` | `exchange-ohlc[":exchangeKey"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `exchangeKey`, `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
+| `exchanges.exchangeOhlc.summary` | `exchange-ohlc[":exchangeKey"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `exchangeKey`, `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeAssetTicker.assetKey` | `exchange-asset-ticker[":assetKey"]` | `assetKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey` | evet | 10 / dk | liste |
 | `exchanges.exchangeAssetTicker.globalSymbol` | `exchange-asset-ticker[":assetKey"]` | `globalSymbol` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey` | evet | 10 / dk | liste |
 | `exchanges.exchangeAssetTicker.localSymbol` | `exchange-asset-ticker[":assetKey"]` | `localSymbol` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey` | evet | 10 / dk | liste |
@@ -482,12 +486,12 @@ Yardım yolu: `/exchanges/help`
 | `exchanges.exchangeAssetProfile.precision` | `exchange-asset-profile[":assetKey"]` | `precision` | `number` | - | gerekmez | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeAssetProfile.limitsFetchedOn` | `exchange-asset-profile[":assetKey"]` | `limitsFetchedOn` | `number` | - | gerekmez | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeAssetProfile.isWarning` | `exchange-asset-profile[":assetKey"]` | `isWarning` | `boolean` | - | gerekmez | `exchangeKey` | evet | 30 / dk | tekil |
-| `exchanges.exchangeAssetProfile.tags` | `exchange-asset-profile[":assetKey"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains | `exchangeKey` | evet | 30 / dk | tekil |
+| `exchanges.exchangeAssetProfile.tags` | `exchange-asset-profile[":assetKey"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains, has | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeAssetOhlc.exchangeKey` | `exchange-asset-ohlc[":assetKey"]` | `exchangeKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeAssetOhlc.assetKey` | `exchange-asset-ohlc[":assetKey"]` | `assetKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeAssetOhlc.interval` | `exchange-asset-ohlc[":assetKey"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
-| `exchanges.exchangeAssetOhlc.series` | `exchange-asset-ohlc[":assetKey"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
-| `exchanges.exchangeAssetOhlc.summary` | `exchange-asset-ohlc[":assetKey"]` | `summary` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
+| `exchanges.exchangeAssetOhlc.series` | `exchange-asset-ohlc[":assetKey"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
+| `exchanges.exchangeAssetOhlc.summary` | `exchange-asset-ohlc[":assetKey"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeAssetIndicators.exchangeKey` | `exchange-asset-indicators[":assetKey"]` | `exchangeKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `indicatorKey` (isteğe bağlı) | evet | 30, 60 / dk | tekil |
 | `exchanges.exchangeAssetIndicators.assetKey` | `exchange-asset-indicators[":assetKey"]` | `assetKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `indicatorKey` (isteğe bağlı) | evet | 30, 60 / dk | tekil |
 | `exchanges.exchangeAssetIndicators.interval` | `exchange-asset-indicators[":assetKey"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `indicatorKey` (isteğe bağlı) | evet | 30, 60 / dk | tekil |
@@ -645,12 +649,12 @@ Yardım yolu: `/exchanges/help`
 | `exchanges.exchangeMarketProfile.openTrading` | `exchange-market-profile[":marketKey"]` | `openTrading` | `boolean` | - | gerekmez | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeMarketProfile.openApiTrading` | `exchange-market-profile[":marketKey"]` | `openApiTrading` | `boolean` | - | gerekmez | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeMarketProfile.limitsFetchedOn` | `exchange-market-profile[":marketKey"]` | `limitsFetchedOn` | `number` | - | gerekmez | `exchangeKey` | evet | 30 / dk | tekil |
-| `exchanges.exchangeMarketProfile.tags` | `exchange-market-profile[":marketKey"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains | `exchangeKey` | evet | 30 / dk | tekil |
+| `exchanges.exchangeMarketProfile.tags` | `exchange-market-profile[":marketKey"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains, has | `exchangeKey` | evet | 30 / dk | tekil |
 | `exchanges.exchangeMarketOhlc.exchangeKey` | `exchange-market-ohlc[":marketKey"]` | `exchangeKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeMarketOhlc.marketKey` | `exchange-market-ohlc[":marketKey"]` | `marketKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeMarketOhlc.interval` | `exchange-market-ohlc[":marketKey"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
-| `exchanges.exchangeMarketOhlc.series` | `exchange-market-ohlc[":marketKey"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
-| `exchanges.exchangeMarketOhlc.summary` | `exchange-market-ohlc[":marketKey"]` | `summary` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
+| `exchanges.exchangeMarketOhlc.series` | `exchange-market-ohlc[":marketKey"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
+| `exchanges.exchangeMarketOhlc.summary` | `exchange-market-ohlc[":marketKey"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `exchangeKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | evet | 30 / dk | tekil |
 | `exchanges.exchangeMarketIndicators.exchangeKey` | `exchange-market-indicators[":marketKey"]` | `exchangeKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `indicatorKey` (isteğe bağlı) | evet | 30, 60 / dk | tekil |
 | `exchanges.exchangeMarketIndicators.marketKey` | `exchange-market-indicators[":marketKey"]` | `marketKey` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `indicatorKey` (isteğe bağlı) | evet | 30, 60 / dk | tekil |
 | `exchanges.exchangeMarketIndicators.interval` | `exchange-market-indicators[":marketKey"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `exchangeKey`, `interval`, `indicatorKey` (isteğe bağlı) | evet | 30, 60 / dk | tekil |
@@ -828,7 +832,7 @@ Yardım yolu: `/chains/help`
 | `chains.walletPortfolio.walletAddress` | `walletPortfolio[":walletAddress"]` | `walletAddress` | `string` | - | equals, oneOf, length, toNumber | `chainId`, `walletAddress` | - | 10 / dk | tekil |
 | `chains.walletPortfolio.totalBalanceUsd` | `walletPortfolio[":walletAddress"]` | `totalBalanceUsd` | `number` | - | gerekmez | `chainId`, `walletAddress` | - | 10 / dk | tekil |
 | `chains.walletPortfolio.totalTokenCount` | `walletPortfolio[":walletAddress"]` | `totalTokenCount` | `number` | - | gerekmez | `chainId`, `walletAddress` | - | 10 / dk | tekil |
-| `chains.walletPortfolio.tokens` | `walletPortfolio[":walletAddress"]` | `tokens` | `array` | `object` | count, sum, avg, min, max, at, contains | `chainId`, `walletAddress` | - | 10 / dk | tekil |
+| `chains.walletPortfolio.tokens` | `walletPortfolio[":walletAddress"]` | `tokens` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `chainId`, `walletAddress` | - | 10 / dk | tekil |
 | `chains.walletPortfolio.tokens.tokenAddress` | `walletPortfolio[":walletAddress"].tokens[0]` | `tokenAddress` | `string` | - | equals, oneOf, length, toNumber | `chainId`, `walletAddress` | - | 10 / dk | tekil |
 | `chains.walletPortfolio.tokens.tokenSymbol` | `walletPortfolio[":walletAddress"].tokens[0]` | `tokenSymbol` | `string` | - | equals, oneOf, length, toNumber | `chainId`, `walletAddress` | - | 10 / dk | tekil |
 | `chains.walletPortfolio.tokens.balance` | `walletPortfolio[":walletAddress"].tokens[0]` | `balance` | `string` | - | equals, oneOf, length, toNumber | `chainId`, `walletAddress` | - | 10 / dk | tekil |
@@ -849,13 +853,13 @@ Yardım yolu: `/chains/help`
 | `chains.chainProfile.chainKey` | `chain-profile[":chainId"]` | `chainKey` | `string` | - | equals, oneOf, length, toNumber | `chainId` | - | 30 / dk | tekil |
 | `chains.chainProfile.name` | `chain-profile[":chainId"]` | `name` | `string` | - | equals, oneOf, length, toNumber | `chainId` | - | 30 / dk | tekil |
 | `chains.chainProfile.description` | `chain-profile[":chainId"]` | `description` | `string` | - | equals, oneOf, length, toNumber | `chainId` | - | 30 / dk | tekil |
-| `chains.chainProfile.urls` | `chain-profile[":chainId"]` | `urls` | `array` | `object` | count, sum, avg, min, max, at, contains | `chainId` | - | 30 / dk | tekil |
-| `chains.chainProfile.tags` | `chain-profile[":chainId"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains | `chainId` | - | 30 / dk | tekil |
-| `chains.chainProfile.ratings` | `chain-profile[":chainId"]` | `ratings` | `array` | `object` | count, sum, avg, min, max, at, contains | `chainId` | - | 30 / dk | tekil |
+| `chains.chainProfile.urls` | `chain-profile[":chainId"]` | `urls` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `chainId` | - | 30 / dk | tekil |
+| `chains.chainProfile.tags` | `chain-profile[":chainId"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains, has | `chainId` | - | 30 / dk | tekil |
+| `chains.chainProfile.ratings` | `chain-profile[":chainId"]` | `ratings` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `chainId` | - | 30 / dk | tekil |
 | `chains.chainGasOhlc.chainKey` | `chain-gas-ohlc[":chainId"]` | `chainKey` | `string` | - | equals, oneOf, length, toNumber | `chainId`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `chains.chainGasOhlc.interval` | `chain-gas-ohlc[":chainId"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `chainId`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `chains.chainGasOhlc.series` | `chain-gas-ohlc[":chainId"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains | `chainId`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `chains.chainGasOhlc.summary` | `chain-gas-ohlc[":chainId"]` | `summary` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `chainId`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `chains.chainGasOhlc.series` | `chain-gas-ohlc[":chainId"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `chainId`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `chains.chainGasOhlc.summary` | `chain-gas-ohlc[":chainId"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `chainId`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 
 ## Makro (`macro`)
 
@@ -866,9 +870,9 @@ Yardım yolu: `/macro/help`
 | `macro.macroType.key` | `macro-type[":key"]` | `key` | `string` | - | equals, oneOf, length, toNumber | - | - | 30 / dk | liste |
 | `macro.macroType.label` | `macro-type[":key"]` | `label` | `string` | - | equals, oneOf, length, toNumber | - | - | 30 / dk | liste |
 | `macro.macroType.description` | `macro-type[":key"]` | `description` | `string` | - | equals, oneOf, length, toNumber | - | - | 30 / dk | liste |
-| `macro.macroType.params` | `macro-type[":key"]` | `params` | `array` | `string` | count, sum, avg, min, max, at, contains | - | - | 30 / dk | liste |
-| `macro.macroType.ohlcParams` | `macro-type[":key"]` | `ohlcParams` | `array` | `string` | count, sum, avg, min, max, at, contains | - | - | 30 / dk | liste |
-| `macro.macroType.additionalFields` | `macro-type[":key"]` | `additionalFields` | `array` | `string` | count, sum, avg, min, max, at, contains | - | - | 30 / dk | liste |
+| `macro.macroType.params` | `macro-type[":key"]` | `params` | `array` | `string` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | liste |
+| `macro.macroType.ohlcParams` | `macro-type[":key"]` | `ohlcParams` | `array` | `string` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | liste |
+| `macro.macroType.additionalFields` | `macro-type[":key"]` | `additionalFields` | `array` | `string` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | liste |
 | `macro.macroValue.country` | `macro-value[":country"]` | `country` | `string` | - | equals, oneOf, length, toNumber | `macroType`, `country`, `maturity` (isteğe bağlı) | - | 10, 30 / dk | liste, tekil |
 | `macro.macroValue.value` | `macro-value[":country"]` | `value` | `number` | - | gerekmez | `macroType`, `country`, `maturity` (isteğe bağlı) | - | 10, 30 / dk | liste, tekil |
 | `macro.macroValue.date` | `macro-value[":country"]` | `date` | `string` | - | equals, oneOf, length, toNumber | `macroType`, `country`, `maturity` (isteğe bağlı) | - | 10, 30 / dk | liste, tekil |
@@ -881,8 +885,8 @@ Yardım yolu: `/macro/help`
 | `macro.macroOhlc.macroType` | `macro-ohlc[":macroType"]` | `macroType` | `string` | - | equals, oneOf, length, toNumber | `macroType`, `country`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `macro.macroOhlc.country` | `macro-ohlc[":macroType"]` | `country` | `string` | - | equals, oneOf, length, toNumber | `macroType`, `country`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `macro.macroOhlc.interval` | `macro-ohlc[":macroType"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `macroType`, `country`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `macro.macroOhlc.series` | `macro-ohlc[":macroType"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains | `macroType`, `country`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `macro.macroOhlc.summary` | `macro-ohlc[":macroType"]` | `summary` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `macroType`, `country`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `macro.macroOhlc.series` | `macro-ohlc[":macroType"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `macroType`, `country`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `macro.macroOhlc.summary` | `macro-ohlc[":macroType"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `macroType`, `country`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `macro.macroIndexList.indexKey` | `macro-index-list[":indexKey"]` | `indexKey` | `string` | - | equals, oneOf, length, toNumber | - | - | 10 / dk | liste |
 | `macro.macroIndexList.name` | `macro-index-list[":indexKey"]` | `name` | `string` | - | equals, oneOf, length, toNumber | - | - | 10 / dk | liste |
 | `macro.macroIndexList.lastValue` | `macro-index-list[":indexKey"]` | `lastValue` | `number` | - | gerekmez | - | - | 10 / dk | liste |
@@ -898,8 +902,8 @@ Yardım yolu: `/macro/help`
 | `macro.macroIndexGet.tComputed` | `macro-index-get[":indexKey"]` | `tComputed` | `number` | - | gerekmez | `indexKey` | - | 30 / dk | tekil |
 | `macro.macroIndexOhlc.indexKey` | `macro-index-ohlc[":indexKey"]` | `indexKey` | `string` | - | equals, oneOf, length, toNumber | `indexKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 | `macro.macroIndexOhlc.interval` | `macro-index-ohlc[":indexKey"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `indexKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `macro.macroIndexOhlc.series` | `macro-index-ohlc[":indexKey"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains | `indexKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `macro.macroIndexOhlc.summary` | `macro-index-ohlc[":indexKey"]` | `summary` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `indexKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `macro.macroIndexOhlc.series` | `macro-index-ohlc[":indexKey"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `indexKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `macro.macroIndexOhlc.summary` | `macro-index-ohlc[":indexKey"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `indexKey`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
 
 ## İşlemler (`trading`)
 
@@ -979,7 +983,7 @@ Yardım yolu: `/vaults/help`
 | `vaults.vault.createdOn` | `vault[":vaultId"]` | `createdOn` | `number` | - | gerekmez | `vaultId` | - | 30 / dk | tekil |
 | `vaults.vault.updatedOn` | `vault[":vaultId"]` | `updatedOn` | `number` | - | gerekmez | `vaultId` | - | 30 / dk | tekil |
 | `vaults.vaultRuntimeProfile.vaultId` | `vault-runtime-profile[":vaultId"]` | `vaultId` | `string` | - | equals, oneOf, length, toNumber | `vaultId` | - | 30 / dk | tekil |
-| `vaults.vaultRuntimeProfile.profile` | `vault-runtime-profile[":vaultId"]` | `profile` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `vaultId` | - | 30 / dk | tekil |
+| `vaults.vaultRuntimeProfile.profile` | `vault-runtime-profile[":vaultId"]` | `profile` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `vaultId` | - | 30 / dk | tekil |
 | `vaults.vaultRuntimeProfile.hash` | `vault-runtime-profile[":vaultId"]` | `hash` | `string` | - | equals, oneOf, length, toNumber | `vaultId` | - | 30 / dk | tekil |
 | `vaults.vaultRuntimeProfile.updatedOn` | `vault-runtime-profile[":vaultId"]` | `updatedOn` | `number` | - | gerekmez | `vaultId` | - | 30 / dk | tekil |
 
@@ -1001,9 +1005,9 @@ Yardım yolu: `/strategies/help`
 | `strategies.strategy.createdOn` | `strategy[":strategyId"]` | `createdOn` | `number` | - | gerekmez | `strategyId` | - | 30 / dk | tekil |
 | `strategies.strategy.updatedOn` | `strategy[":strategyId"]` | `updatedOn` | `number` | - | gerekmez | `strategyId` | - | 30 / dk | tekil |
 | `strategies.strategyRuntimeProfile.strategyId` | `strategy-runtime-profile[":strategyId"]` | `strategyId` | `string` | - | equals, oneOf, length, toNumber | `strategyId` | - | 30 / dk | tekil |
-| `strategies.strategyRuntimeProfile.profile` | `strategy-runtime-profile[":strategyId"]` | `profile` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `strategyId` | - | 30 / dk | tekil |
+| `strategies.strategyRuntimeProfile.profile` | `strategy-runtime-profile[":strategyId"]` | `profile` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `strategyId` | - | 30 / dk | tekil |
 | `strategies.strategyRuntimeProfile.hash` | `strategy-runtime-profile[":strategyId"]` | `hash` | `string` | - | equals, oneOf, length, toNumber | `strategyId` | - | 30 / dk | tekil |
-| `strategies.strategyRuntimeProfile.controlDetails` | `strategy-runtime-profile[":strategyId"]` | `controlDetails` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `strategyId` | - | 30 / dk | tekil |
+| `strategies.strategyRuntimeProfile.controlDetails` | `strategy-runtime-profile[":strategyId"]` | `controlDetails` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `strategyId` | - | 30 / dk | tekil |
 | `strategies.strategyRuntimeProfile.tuneProfile` | `strategy-runtime-profile[":strategyId"]` | `tuneProfile` | `boolean` | - | gerekmez | `strategyId` | - | 30 / dk | tekil |
 | `strategies.strategyRuntimeProfile.updatedOn` | `strategy-runtime-profile[":strategyId"]` | `updatedOn` | `number` | - | gerekmez | `strategyId` | - | 30 / dk | tekil |
 
@@ -1013,8 +1017,8 @@ Yardım yolu: `/pool/help`
 
 | Metrik yolu | Alan grubu | Alan | Tür | Girdi türü | İndirgeme | Yazarın vereceği | Borsa sabitleme | Hız sınırı | Biçim |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `pools.directiveValue.raw` | `directive-value[":directiveKey"]` | `raw` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` (isteğe bağlı) | - | 60 / dk | liste, tekil |
-| `pools.directiveValue.entries` | `directive-value[":directiveKey"]` | `entries` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` (isteğe bağlı) | - | 60 / dk | liste, tekil |
+| `pools.directiveValue.raw` | `directive-value[":directiveKey"]` | `raw` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` (isteğe bağlı) | - | 60 / dk | liste, tekil |
+| `pools.directiveValue.entries` | `directive-value[":directiveKey"]` | `entries` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` (isteğe bağlı) | - | 60 / dk | liste, tekil |
 | `pools.directiveValue.number` | `directive-value[":directiveKey"]` | `number` | `number` | - | gerekmez | `directiveKey` (isteğe bağlı) | - | 60 / dk | liste, tekil |
 | `pools.directiveValue.text` | `directive-value[":directiveKey"]` | `text` | `string` | - | equals, oneOf, length, toNumber | `directiveKey` (isteğe bağlı) | - | 60 / dk | liste, tekil |
 | `pools.directiveValue.hash` | `directive-value[":directiveKey"]` | `hash` | `string` | - | equals, oneOf, length, toNumber | `directiveKey` (isteğe bağlı) | - | 60 / dk | liste, tekil |
@@ -1022,14 +1026,14 @@ Yardım yolu: `/pool/help`
 | `pools.directiveValue.updatedVia` | `directive-value[":directiveKey"]` | `updatedVia` | `number` | - | gerekmez | `directiveKey` (isteğe bağlı) | - | 60 / dk | liste, tekil |
 | `pools.directiveDefinition.label` | `directive-definition[":directiveKey"]` | `label` | `string` | - | equals, oneOf, length, toNumber | `directiveKey` (isteğe bağlı) | - | 30 / dk | liste, tekil |
 | `pools.directiveDefinition.description` | `directive-definition[":directiveKey"]` | `description` | `string` | - | equals, oneOf, length, toNumber | `directiveKey` (isteğe bağlı) | - | 30 / dk | liste, tekil |
-| `pools.directiveDefinition.details` | `directive-definition[":directiveKey"]` | `details` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` (isteğe bağlı) | - | 30 / dk | liste, tekil |
+| `pools.directiveDefinition.details` | `directive-definition[":directiveKey"]` | `details` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` (isteğe bağlı) | - | 30 / dk | liste, tekil |
 | `pools.directiveDefinition.allowExternalWrite` | `directive-definition[":directiveKey"]` | `allowExternalWrite` | `boolean` | - | gerekmez | `directiveKey` (isteğe bağlı) | - | 30 / dk | liste, tekil |
 | `pools.directiveDefinition.updatedOn` | `directive-definition[":directiveKey"]` | `updatedOn` | `number` | - | gerekmez | `directiveKey` (isteğe bağlı) | - | 30 / dk | liste, tekil |
 | `pools.directiveRevision.revNr` | `directive-revision[":directiveKey"]` | `revNr` | `number` | - | gerekmez | `directiveKey` | - | 30 / dk | liste |
 | `pools.directiveRevision.revKind` | `directive-revision[":directiveKey"]` | `revKind` | `number` | - | gerekmez | `directiveKey` | - | 30 / dk | liste |
-| `pools.directiveRevision.raw` | `directive-revision[":directiveKey"]` | `raw` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` | - | 30 / dk | liste |
+| `pools.directiveRevision.raw` | `directive-revision[":directiveKey"]` | `raw` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` | - | 30 / dk | liste |
 | `pools.directiveRevision.number` | `directive-revision[":directiveKey"]` | `number` | `number` | - | gerekmez | `directiveKey` | - | 30 / dk | liste |
-| `pools.directiveRevision.entries` | `directive-revision[":directiveKey"]` | `entries` | `object` | - | önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` | - | 30 / dk | liste |
+| `pools.directiveRevision.entries` | `directive-revision[":directiveKey"]` | `entries` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `directiveKey` | - | 30 / dk | liste |
 | `pools.directiveRevision.text` | `directive-revision[":directiveKey"]` | `text` | `string` | - | equals, oneOf, length, toNumber | `directiveKey` | - | 30 / dk | liste |
 | `pools.directiveRevision.changedVia` | `directive-revision[":directiveKey"]` | `changedVia` | `number` | - | gerekmez | `directiveKey` | - | 30 / dk | liste |
 | `pools.directiveRevision.changedBy` | `directive-revision[":directiveKey"]` | `changedBy` | `string` | - | equals, oneOf, length, toNumber | `directiveKey` | - | 30 / dk | liste |

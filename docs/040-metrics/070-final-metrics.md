@@ -1,5 +1,5 @@
 # Final Metrics
-Final metrics allow combining previously defined constant, simple, platform, derived, functional, temporal, and alternative metrics into a single equation to create a new metric. An example structure is as follows:
+Final metrics allow combining previously defined constant, simple, platform, chart, derived, functional, temporal, and alternative metrics into a single equation to create a new metric. An example structure is as follows:
 
 ```jsonc
   "metricsFinal": { 

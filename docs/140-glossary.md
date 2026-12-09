@@ -50,6 +50,14 @@ The act of placing and adjusting orders in pursuit of better market position tha
 
 A user-defined action that combines a budget factor, a rate factor, inner/outer limits, and one or more order distributions to express "go place these orders, within these constraints." See [Actions › Competition Actions](070-actions.md#competition-actions).
 
+## Chart indicator
+
+One chart calculation a [chart metric](#chart-metric) can apply, such as `stochasticRsi`, `supertrend` or `hammer`. There are 439, each with its own settings. See the [Chart Indicators Reference](040-metrics/028-chart-indicators-reference.md).
+
+## Chart metric
+
+A metric the node works out itself from the platform's candles by applying a [chart indicator](#chart-indicator) with the settings and candle length you choose. Declared in `metricsChart`, it reads one value for each scanned asset, or one for the whole round when it pins a `market`. It has a value within the first rounds after a start. See [Chart Metrics](040-metrics/027-chart-metrics.md).
+
 ## Constant metric
 
 A user-named numeric or ISO-8601 date constant, defined once and reused across the profile. See [Constant Metrics](040-metrics/010-constant-metrics.md).
@@ -80,7 +88,7 @@ An asset selected at runtime by price, volume, and spread ranges, rather than by
 
 ## Fake mode
 
-A profile flag (`fakeMode: true`) that runs the strategy normally but sends nothing that would change an account. Order creates and cancels are held back, and so is every other action: opening, resizing and closing positions, leverage, margin, margin mode and position mode, margin borrowing and repaying, transfers between accounts, chain transfers, approvals, contract calls (alias and raw), signed broadcasts, DEX swaps and liquidity, earn subscribes and redeems, and lending and staking moves. Each of these still runs its own checks of the profile and the vault, so an alias that does not resolve or a missing signing key still fails, and then answers success without sending anything. As nothing changed, the next round finds the account as it was and works toward the same target again. Its limit orders are kept in the strategy's own paper book instead: the next rounds find them, keep them or replace them as they would real ones, and the cash they hold is set aside in the strategy's own view. The vault's real orders are never read or touched, and nothing of the book reaches the vault's or the pool's orders and balances; the strategy page lists the paper orders on their own. The book starts empty at every start and save, and empties on stop. A paper limit order fills whole, at its own price, once the market reaches it: the best ask for a buy, the best bid for a sale, or the last price where the venue gives no best price. A paper market order fills at once at the price it was checked at. A fill moves the bought and the spent asset in the strategy's own view of the balances, less the venue's maker fee (taker for a market order), and the average buy price and the time of the last own buy or sale count it, so take-profit, stop and no-repeat checks work on paper. Only spot orders fill; positions, loans, transfers, chain calls and swaps are not simulated, so their effects never show. The vault's trade history, and the readings drawn from it, do not show paper fills. The fills are forgotten with the book. A paper run stops by itself 24 hours after each start, or after `fakeModeHours` (1 to 720) when the profile sets it.
+A profile flag (`fakeMode: true`) that runs the strategy normally but sends nothing that would change an account. Order creates and cancels are held back, and so is every other action: opening, resizing and closing positions, leverage, margin, margin mode and position mode, margin borrowing and repaying, transfers between accounts, chain transfers, approvals, contract calls (alias and raw), signed broadcasts, DEX swaps and liquidity, earn subscribes and redeems, and lending and staking moves. Each of these still runs its own checks of the profile and the vault, so an alias that does not resolve or a missing signing key still fails, and then answers success without sending anything. As nothing changed, the next round finds the account as it was and works toward the same target again. Its limit orders are kept in the strategy's own paper book instead: the next rounds find them, keep them or replace them as they would real ones, and the cash they hold is set aside in the strategy's own view. The vault's real orders are never read or touched, and nothing of the book reaches the vault's or the pool's orders and balances; the strategy page lists the paper orders on their own. The book starts empty at every start and save, and empties on stop. A paper limit order fills whole, at its own price, once the market reaches it: the best ask for a buy, the best bid for a sale, or the last price where the venue gives no best price. A paper market order fills at once at the price it was checked at. A fill moves the bought and the spent asset in the strategy's own view of the balances, less the venue's maker fee (taker for a market order), and the average buy price and the time of the last own buy or sale count it, so take-profit, stop and no-repeat checks work on paper. Only spot orders fill; positions, loans, transfers, chain calls and swaps are not simulated, so their effects never show. The vault's trade history, and the readings drawn from it, do not show paper fills. A paper spot order that needs more than is free is refused, as the venue refuses one for lack of balance. The fills are forgotten at a stop, and kept through a save unless the [virtual balances](#virtual-balances) the run starts from changed. A paper run starts from the account's own balances unless `fakeModeBalances` gives it virtual ones, and stops by itself 24 hours after each start, or after `fakeModeHours` (1 to 720) when the profile sets it.
 
 ## Feasible asset
 
@@ -92,7 +100,7 @@ A named bundle of related fields inside one platform data category, e.g. `ticker
 
 ## Final metric
 
-A metric that combines any previously defined metric (constant, simple, platform, derived, functional, temporal, alternative) into a single expression. Defined in `metricsFinal`. See [Final Metrics](040-metrics/070-final-metrics.md).
+A metric that combines any previously defined metric (constant, simple, platform, chart, derived, functional, temporal, alternative) into a single expression. Defined in `metricsFinal`. See [Final Metrics](040-metrics/070-final-metrics.md).
 
 ## Fixed asset
 
@@ -104,7 +112,7 @@ An asset on which competition is disabled — fully, in buy side only, or in sel
 
 ## Functional metric
 
-A metric defined as an arithmetic/logical expression over existing constant, simple, platform, and derived metrics. See [Functional Metrics](040-metrics/040-functional-metrics.md).
+A metric defined as an arithmetic/logical expression over existing constant, simple, platform, chart, and derived metrics. See [Functional Metrics](040-metrics/040-functional-metrics.md).
 
 ## Inner limit
 
@@ -120,7 +128,7 @@ A trading pair on the exchange, e.g. `EJD/USDT`, with the [base asset](#base-ass
 
 ## Metric
 
-Any named data point the profile uses for decisions. Comes in eight kinds - constant, simple, platform, derived, functional, temporal, alternative, final - layered by what they can depend on. See [Core Concepts › The profile pipeline](008-core-concepts.md#the-profile-pipeline).
+Any named data point the profile uses for decisions. Comes in nine kinds - constant, simple, platform, chart, derived, functional, temporal, alternative, final - layered by what they can depend on. See [Core Concepts › The profile pipeline](008-core-concepts.md#the-profile-pipeline).
 
 ## Mode (order placement)
 
@@ -148,7 +156,7 @@ A grouping of assets by a single dimension. Profiles can cascade partitions by p
 
 ## Platform API
 
-The TradeMire platform's own credentialed data interface (short for platform application programming interface). It is what [platform metrics](#platform-metric) read from, it publishes its own list of categories and fields so a strategy always sees the current one, and it meters how many requests each caller may make. You never call it yourself from a profile and you never configure credentials for it.
+The TradeMire platform's own credentialed data interface (short for platform application programming interface). It is what [platform metrics](#platform-metric) read from, it publishes its own list of categories and fields so a strategy always sees the current one, and it meters how many requests each caller may make. You never call it yourself from a profile and you never configure credentials for it. Outside a profile, your own scripts may call it with a Platform API key, for example to [set a pool directive](040-metrics/025-platform-metrics.md#pool-directives); the [Platform API page](https://trademire.ai/papi.html) of the TradeMire website describes every request.
 
 ## Platform metric
 
@@ -245,6 +253,10 @@ The smallest legal price (or quantity, or total) increment for a market. Set by 
 ## Vault
 
 The TradeMire service in charge of exchange connectivity. It stores your exchange API key, brokers every order create/cancel and data fetch on behalf of Rapid Hunter, and enforces exchange-side request rate limits so the strategy does not exceed them. A profile can drive **several vaults at once** — each referred to by a profile-local [vault alias](#vault-alias) — and a vault may also be a blockchain endpoint rather than an exchange. See [Vaults and Account Types](200-beyond-spot/010-vaults-and-account-types.md).
+
+## Virtual balances
+
+The amounts a paper run starts from instead of the account's balances, set with `fakeModeBalances` (up to 20 assets, each with a positive amount) and used only in [fake mode](#fake-mode). Every balance read starts from them, each vault with a spot side from the same ones, and the run's fills and open orders move them from there: at any moment a virtual balance is the starting amount, plus what the fills moved, less what the open orders hold. The strategy's page shows them above the paper orders, with their worth beside their worth at the start, as at the last order or fill. They live in memory, so a stop, a node restart or a move to another machine starts them over. See [Paper Runs from Virtual Balances](020-portfolio-and-activation.md#paper-runs-from-virtual-balances).
 
 ## Volume partition
 

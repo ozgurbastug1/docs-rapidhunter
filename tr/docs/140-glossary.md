@@ -76,7 +76,7 @@ Bir grup sabit varlığa atanmış kullanıcı tanımlı bir etiket. Etiketler, 
 
 ## Final metrik
 
-Önceden tanımlanmış herhangi bir metriği (sabit, basit, platform, türetilmiş, fonksiyonel, zamansal, alternatif) tek bir ifadede birleştiren metrik. `metricsFinal` içinde tanımlanır. Bkz. [Final Metrikler](040-metrics/070-final-metrics.md).
+Önceden tanımlanmış herhangi bir metriği (sabit, basit, platform, grafik, türetilmiş, fonksiyonel, zamansal, alternatif) tek bir ifadede birleştiren metrik. `metricsFinal` içinde tanımlanır. Bkz. [Final Metrikler](040-metrics/070-final-metrics.md).
 
 ## Fiyat grubu
 
@@ -84,7 +84,15 @@ Tek bir fiyattaki emirlerin kümesi. Genellikle [sıra](#sıra) ile birbirinin y
 
 ## Fonksiyonel metrik
 
-Mevcut sabit, basit, platform ve türetilmiş metrikler üzerinde aritmetik/mantıksal bir ifade olarak tanımlanan metrik. Bkz. [Fonksiyonel Metrikler](040-metrics/040-functional-metrics.md).
+Mevcut sabit, basit, platform, grafik ve türetilmiş metrikler üzerinde aritmetik/mantıksal bir ifade olarak tanımlanan metrik. Bkz. [Fonksiyonel Metrikler](040-metrics/040-functional-metrics.md).
+
+## Grafik göstergesi
+
+Bir [grafik metriğinin](#grafik-metriği) uygulayabileceği tek bir grafik hesabı, örneğin `stochasticRsi`, `supertrend` ya da `hammer`. Her birinin kendi ayarları olan 439 grafik göstergesi vardır. Platformun hazır [teknik göstergelerinden](#teknik-gösterge) farklıdır. Bkz. [Grafik Göstergeleri Referansı](040-metrics/028-chart-indicators-reference.md).
+
+## Grafik metriği
+
+Düğümün, seçtiğiniz ayarlarla ve mum uzunluğuyla bir [grafik göstergesi](#grafik-göstergesi) uygulayarak platformun mumlarından kendisinin hesapladığı metrik. `metricsChart` içinde tanımlanır. Taranan her varlık için bir değer okur, bir `market` sabitlediğinde ise tüm tur için tek bir değer okur. Bir başlangıçtan sonraki ilk turlarda değeri olur. Bkz. [Grafik Metrikleri](040-metrics/027-chart-metrics.md).
 
 ## Hacim parçası
 
@@ -144,7 +152,7 @@ Borsadaki bir alım-satım çifti, örneğin `EJD/USDT`: `/` işaretinin solunda
 
 ## Metrik
 
-Profilin kararlar için kullandığı adlandırılmış herhangi bir veri noktası. Sekiz tür vardır — sabit, basit, platform, türetilmiş, fonksiyonel, zamansal, alternatif, final — neye dayanabileceklerine göre katmanlanmıştır. Bkz. [Temel Kavramlar › Profil hattı](008-core-concepts.md#profil-hattı).
+Profilin kararlar için kullandığı adlandırılmış herhangi bir veri noktası. Dokuz tür vardır — sabit, basit, platform, grafik, türetilmiş, fonksiyonel, zamansal, alternatif, final — neye dayanabileceklerine göre katmanlanmıştır. Bkz. [Temel Kavramlar › Profil hattı](008-core-concepts.md#profil-hattı).
 
 ## Mevcut yön
 
@@ -164,7 +172,7 @@ Tek bir boyutta varlık gruplaması. Profiller, dinamik varlık evrenini filtrel
 
 ## Platform API
 
-TradeMire platformunun kendi kimlik doğrulamalı veri arayüzü (platform uygulama programlama arayüzünün kısaltması). [Platform metriklerinin](#platform-metriği) okuduğu yerdir; kategori ve alan listesini kendisi yayımlar, böylece bir strateji her zaman güncel olanı görür ve her çağıranın kaç istek yapabileceğini ölçer. Bir profilden onu kendiniz çağırmaz ve onun için kimlik bilgisi yapılandırmazsınız.
+TradeMire platformunun kendi kimlik doğrulamalı veri arayüzü (platform uygulama programlama arayüzünün kısaltması). [Platform metriklerinin](#platform-metriği) okuduğu yerdir; kategori ve alan listesini kendisi yayımlar, böylece bir strateji her zaman güncel olanı görür ve her çağıranın kaç istek yapabileceğini ölçer. Bir profilden onu kendiniz çağırmaz ve onun için kimlik bilgisi yapılandırmazsınız. Profilin dışında, kendi betikleriniz onu bir Platform API anahtarıyla çağırabilir, örneğin [bir havuz direktifini ayarlamak](040-metrics/025-platform-metrics.md#havuz-direktifleri) için. Her isteği TradeMire web sitesinin [Platform API sayfası](https://trademire.ai/papi.html) anlatır.
 
 ## Platform metriği
 
@@ -192,7 +200,11 @@ Sembolle (`fixed.assetsSpecific` dizisinde, örneğin `["BTC", "ETH"]`) veya alf
 
 ## Sahte mod (fake mode)
 
-Stratejiyi normal şekilde çalıştıran ancak bir hesabı değiştirecek hiçbir şeyi göndermeyen profil bayrağı (`fakeMode: true`). Emir aç/iptal istekleri tutulur, diğer her aksiyon da: pozisyon açma, büyütme-küçültme ve kapatma, kaldıraç, marjin, marjin modu ve pozisyon modu, marjin borçlanma ve geri ödeme, hesaplar arası transferler, zincir transferleri, onaylar, kontrat çağrıları (alias ile ve ham), imzalı yayınlar, DEX takasları ve likidite, earn subscribe ve redeem'leri ile lending ve staking hamleleri. Bunların her biri profil ve kasa üzerindeki kendi denetimlerini yine yapar; çözülemeyen bir alias ya da eksik bir imza anahtarı yine hata verir. Ardından hiçbir şey göndermeden başarılı döner. Hiçbir şey değişmediği için bir sonraki tur hesabı olduğu gibi bulur ve aynı hedefe doğru yeniden çalışır. Limit emirleri bunun yerine stratejinin kendi sanal defterinde tutulur: sonraki turlar onları gerçek emirler gibi bulur, korur ya da yeniler; tuttukları bakiye de stratejinin kendi görünümünde ayrılır. Kasanın gerçek emirleri hiç okunmaz ve dokunulmaz; defterin hiçbir parçası kasanın veya havuzun emir ve bakiyelerine ulaşmaz, strateji sayfası sanal emirleri ayrı listeler. Defter her başlatmada ve kayıtta boş başlar, durdurulunca boşalır. Sanal bir limit emir, piyasa fiyatına ulaştığında kendi fiyatından tamamıyla gerçekleşir: alışta en iyi satış fiyatı, satışta en iyi alış fiyatı, borsanın en iyi fiyat vermediği yerde son fiyat. Sanal bir piyasa emri, denetlendiği fiyattan hemen gerçekleşir. Bir gerçekleşme, alınan ve harcanan varlığı stratejinin kendi bakiye görünümünde, borsanın maker ücreti (piyasa emrinde taker ücreti) düşülerek değiştirir; ortalama alış fiyatı ile son kendi alış veya satış zamanı da onu sayar, böylece kâr al, zarar durdur ve tekrar etmeme denetimleri sanal olarak da çalışır. Yalnızca spot emirler gerçekleşir; pozisyonlar, borçlar, transferler, zincir çağrıları ve takaslar benzetilmez, dolayısıyla etkileri hiç görünmez. Kasanın işlem geçmişi ve ondan çekilen okumalar sanal gerçekleşmeleri göstermez. Gerçekleşmeler defterle birlikte unutulur. Sanal bir çalıştırma her başlatmadan 24 saat sonra, profil belirtiyorsa `fakeModeHours` (1 ile 720) sonunda kendiliğinden durur.
+Stratejiyi normal şekilde çalıştıran ancak bir hesabı değiştirecek hiçbir şeyi göndermeyen profil bayrağı (`fakeMode: true`). Emir aç/iptal istekleri tutulur, diğer her aksiyon da: pozisyon açma, büyütme-küçültme ve kapatma, kaldıraç, marjin, marjin modu ve pozisyon modu, marjin borçlanma ve geri ödeme, hesaplar arası transferler, zincir transferleri, onaylar, kontrat çağrıları (alias ile ve ham), imzalı yayınlar, DEX takasları ve likidite, earn subscribe ve redeem'leri ile lending ve staking hamleleri. Bunların her biri profil ve kasa üzerindeki kendi denetimlerini yine yapar; çözülemeyen bir alias ya da eksik bir imza anahtarı yine hata verir. Ardından hiçbir şey göndermeden başarılı döner. Hiçbir şey değişmediği için bir sonraki tur hesabı olduğu gibi bulur ve aynı hedefe doğru yeniden çalışır. Limit emirleri bunun yerine stratejinin kendi sanal defterinde tutulur: sonraki turlar onları gerçek emirler gibi bulur, korur ya da yeniler; tuttukları bakiye de stratejinin kendi görünümünde ayrılır. Kasanın gerçek emirleri hiç okunmaz ve dokunulmaz; defterin hiçbir parçası kasanın veya havuzun emir ve bakiyelerine ulaşmaz, strateji sayfası sanal emirleri ayrı listeler. Defter her başlatmada ve kayıtta boş başlar, durdurulunca boşalır. Sanal bir limit emir, piyasa fiyatına ulaştığında kendi fiyatından tamamıyla gerçekleşir: alışta en iyi satış fiyatı, satışta en iyi alış fiyatı, borsanın en iyi fiyat vermediği yerde son fiyat. Sanal bir piyasa emri, denetlendiği fiyattan hemen gerçekleşir. Bir gerçekleşme, alınan ve harcanan varlığı stratejinin kendi bakiye görünümünde, borsanın maker ücreti (piyasa emrinde taker ücreti) düşülerek değiştirir; ortalama alış fiyatı ile son kendi alış veya satış zamanı da onu sayar, böylece kâr al, zarar durdur ve tekrar etmeme denetimleri sanal olarak da çalışır. Yalnızca spot emirler gerçekleşir; pozisyonlar, borçlar, transferler, zincir çağrıları ve takaslar benzetilmez, dolayısıyla etkileri hiç görünmez. Kasanın işlem geçmişi ve ondan çekilen okumalar sanal gerçekleşmeleri göstermez. Serbest olandan fazlasına ihtiyaç duyan sanal bir spot emir, borsanın bakiye yetersizliğinden bir emri reddetmesi gibi reddedilir. Gerçekleşmeler durdurulunca unutulur, kayıtta ise çalıştırmanın başladığı [sanal bakiyeler](#sanal-bakiyeler) değişmedikçe korunur. Sanal bir çalıştırma, `fakeModeBalances` ona sanal bakiyeler vermedikçe hesabın kendi bakiyeleriyle başlar ve her başlatmadan 24 saat sonra, profil belirtiyorsa `fakeModeHours` (1 ile 720) sonunda kendiliğinden durur.
+
+## Sanal bakiyeler
+
+Bir sanal çalıştırmanın hesabın bakiyeleri yerine başladığı tutarlar; `fakeModeBalances` ile (en fazla 20 varlık, her biri pozitif bir tutarla) ayarlanır ve yalnızca [sahte modda](#sahte-mod-fake-mode) kullanılır. Her bakiye okuması bunlardan başlar, spot tarafı olan her vault aynı tutarlardan, ve çalıştırmanın gerçekleşmeleri ile açık emirleri onları oradan hareket ettirir: her an sanal bir bakiye, başlangıç tutarı artı gerçekleşmelerin taşıdığı eksi açık emirlerin tuttuğu kadardır. Stratejinin sayfası onları sanal emirlerin üstünde, değerleriyle birlikte ve başlangıçtaki değerin yanında, son emir ya da gerçekleşme itibarıyla gösterir. Bellekte yaşarlar; bu yüzden bir durdurma, bir node yeniden başlatması ya da başka bir makineye taşınma onları baştan başlatır. Bkz. [Sanal Bakiyelerle Sanal Çalıştırmalar](020-portfolio-and-activation.md#sanal-bakiyelerle-sanal-çalıştırmalar).
 
 ## Satış emri (ask)
 

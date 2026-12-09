@@ -1,0 +1,181 @@
+// *****************************************************************************
+// Tarif: Momentum Rotasyonu
+// *****************************************************************************
+// Momentumu en güçlü beş bulunan varlığı tut. Yerler özel skoru izler ve geride
+// kalan bir varlık satılır; bu da yerini daha güçlü birine açar. Özel skorlama
+// deneyseldir: bunu sahte modda çalıştır.
+// docs/015-recipes/080-momentum-rotation.md ile eşleniktir.
+// *****************************************************************************
+{
+  "portfolioAsset": "USDT",
+  "useBuySide": true,
+  "useSellSide": true,
+  "fakeMode": true,
+  "insistBuySideIfHold": false,
+  "radarHours": 0,
+
+  "dynamic": {
+    "enabled": true,
+    "duplex": false,
+    "priceMin": 1e-8,
+    "priceMax": "+",
+    "volumeMin": 1000000,    // Bir günde işlem gören USDT, böylece yalnızca likit pariteler bulunur
+    "volumeMax": "+",
+    "spreadMin": 1e-8,
+    "spreadMax": 0.5,        // % - geniş defterli pariteleri atla
+    "maxAssets": 5           // Beş yer, momentumu en güçlü olanlar tutar
+  },
+
+  "budget": {
+    "portfolio": "100%",
+    "dust": 1,
+    "default": {
+      "compete": "20%",      // Beş yerin her biri için portföyün beşte biri
+      "max": "+",
+      "tolerance": 0,
+      "keep": 0
+    }
+  },
+
+  "metricsConstant": {
+    "topPlaces": 5,          // Yalnızca ilk beşte al, yer sayısı kadar
+    "exitRank": 7,           // Bir varlık 7. sıranın gerisine düştüğünde sat
+    "minMomentum": 0         // Üstünde al, altında sat
+  },
+
+  "metricsSimple": {
+    "marketSummary": {
+      "bestBid": true,
+      "bestAsk": true
+    },
+    "scoring": {             // Varlığın özel skora göre nerede durduğu, yalnızca özel skorlama açıkken
+      "rank": true,          // 1, bulunan varlıklar arasında en güçlü momentumdur
+      "isSelected": true     // Varlığın bir yeri olduğu sürece 1, aksi halde 0
+    }
+  },
+
+  "metricsPlatform": {
+    "momentum": {                                         // 25 dört saatlik mum üzerinden yüzde değişim, yani yaklaşık dört gün
+      "use": "markets.marketIndicators.changePct25_val",
+      "override": { "interval": "4h" }
+    }
+  },
+
+  "scoringCustom": {
+    "enabled": true,
+    "partition": { "enabled": false },
+    "sortBy": "momentum",    // Yerler ve sıralar momentumu izler
+    "sortIn": "desc",        // En güçlü önce
+    "sortUnknownLast": true  // Henüz momentumu olmayan bir varlık yeri en son alır ve sıra okumaz
+  },
+
+  "limitsSimple": {
+    "innerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 0, "side": "buy"  },
+    "outerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 3, "side": "buy"  },
+    "innerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 0, "side": "sell" },
+    "outerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 3, "side": "sell" }
+  },
+
+  "ordersLimitSimple": {
+    "leaderBuy": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "buy"
+    },
+    "rotateSell": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "sell"
+    }
+  },
+
+  "actionsSimple": {          // Basit aksiyonlar, bir durum onlara yönlendirmeden önce tanımlanmalıdır
+    "misc": {
+      "skip": true            // Varlığa bu tur dokunma
+    }
+  },
+
+  "actionsCompetition": {
+    "leaderBid": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerBuy"],
+      "limitsOuter": ["outerBuy"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["leaderBuy"]
+    },
+    "rotateAsk": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerSell"],
+      "limitsOuter": ["outerSell"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["rotateSell"]
+    }
+  },
+
+  "states": {
+    "checkTop": {                                        // Alım buradan başlar: yalnızca ilk yerlerdeki bir varlık devam eder
+      "check":     "scoring.rank <= topPlaces",
+      "onTrue":    "checkMomentum",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    },
+    "checkMomentum": {                                   // ...ve yalnızca momentumu tabanın üstündeyken
+      "check":     "momentum > minMomentum",
+      "onTrue":    "leaderBid",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"                           // Henüz momentum yok, bu yüzden hiçbir şey alınmaz
+    },
+    "checkPlace": {                                      // Satış buradan başlar: yerini kaybeden bir varlık çıkar
+      "check":     "scoring.isSelected < 1",
+      "onTrue":    "rotateAsk",
+      "onFalse":   "checkMomentumExit",
+      "onUnknown": "misc.skip"
+    },
+    "checkMomentumExit": {                               // Momentumu tabanın altına dönen bir varlık çıkar
+      "check":     "momentum < minMomentum",
+      "onTrue":    "rotateAsk",
+      "onFalse":   "checkRank",
+      "onUnknown": "misc.skip"                           // Yargılanacak momentum yok, bu yüzden sıra üzerinden hiçbir şey satılmaz
+    },
+    "checkRank": {                                       // Çıkış sırasının gerisine düşen bir varlık çıkar ve yerini açar
+      "check":     "scoring.rank > exitRank",
+      "onTrue":    "rotateAsk",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    }
+  },
+  "stateBeginBuy":  "checkTop",
+  "stateBeginSell": "checkPlace",
+
+  "rateLimitations": {
+    "sec": 0.1,
+    "min": "+",
+    "hour": "+",
+    "day": "+"
+  },
+
+  "console": {
+    "level": "competing"
+  },
+
+  "errorHandling": {                // Başarısız olan bir varlığı, stratejiyi durdurmak yerine kısa süre duraklat
+    "enabled": true,
+    "roundPauseThreshold": "25%",
+    "always": {
+      "enabled": true,
+      "assets": "all",
+      "endpointOnly": false,
+      "skipAndScheduleSecs": 60
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Özel Skorlama
 
+> **Özel skorlama deneyseldir.** Henüz iyi test edilmemiştir; bu yüzden dikkatli kullanın: onu açan bir profili önce [sahte modda](140-glossary.md#sahte-mod-fake-mode) çalıştırın ve gerçek fonlarla işlem yapmadan önce konsolu yakından izleyin. Bir şey yanlış görünürse lütfen bildirin. Hata bildirimlerine açığız.
+
 Varsayılan olarak Rapid Hunter her varlığı, gerçek bütçesinin hedef bütçesinden ne kadar uzak olduğuna göre skorlar ve ardından varlıkları skor sırasında tarar. Özel skorlama, bunu kendi parçalama ve parça-içi sıralamanızla geride bırakmanızı sağlar; istediğiniz herhangi bir metriğe göre.
 
 Her varlığın varsayılan skorlaması, gerçek bütçe (tutulan miktar ve emirler dahil) ile hedef bütçe arasındaki mesafe kontrol edilerek yapılır; bu da belirli bir turda mevcut kaynakları/bütçeyi dağıtırken bazı varlıkları diğerlerine göre önceliklendirir. Bu davranış, kullanıcıların daha önce tanımlanan metriklere göre grup içinde parçalama/gruplama ve skorlama tanımlayabileceği aşağıda tanımlanan özel skorlama yapısı ile özelleştirilebilir. Bu yapı, bu özelleştirmelerden sorumludur.
@@ -37,5 +39,19 @@ Yukarıdaki yapıda görüldüğü gibi, "special" olarak etiketlenmiş varlıkl
 - **`partition.enabled` açıkken `partition.pieces` zorunludur** ve 2 ile 20 arasında olmalıdır. Parçalardan biri aynı zamanda bilinmeyen parçasıdır; dolayısıyla tek parça, geri kalan varlıklara — ya da bir etikete — oturacak yer bırakmaz.
 - **`partition.intervals` her iki biçimi de kabul eder.** `"auto"` aralığı eşit böler; artan sayılardan oluşan bir dizi sınırları elle belirler ve bunlardan `pieces - 2` adet ister.
 - **Bir etiket girdisine yalnızca `piece` ve `sortBy` gerekir.** `enabled`, siz `false` yazmadıkça açıktır; `sortIn` azalandır; `sortUnknownLast` bilinmeyenleri sona koyar. Aynı parçayı paylaşan iki etiket yine de üçünde de anlaşmalıdır.
+
+### Bulunan varlıklar için yerler
+
+[`dynamic.maxAssets`](030-assets-and-budget.md#bulunan-varlıkları-sınırlamak) bulunan varlıkları sınırladığında özel skorlama, ikinci turundan itibaren, tarama sırasında yaptığı gibi, hangilerinin yerleri tutacağına da karar verir:
+
+- **Bakiyesi ya da açık alış emri olan bir varlık yerini korur**, özel skorlama olmadığındaki gibi.
+- **Boş yerler en iyi skorlara gider**, `sortBy` ile `sortIn` yönünde; skoru olmayan varlıklar `sortUnknownLast`'ın dediği gibi başa ya da sona konur. Eşit skorlarda hacmi yüksek olan öne geçer.
+- **İkisi de olmayan bir varlık artık sırf yeri vardı diye onu korumaz.** Daha iyi skorlu bir varlık beklediği anda yerini bırakır. İptal edilecek emri yoktur; bu yüzden yerler, emirler iptal edilip yeniden verilmeden her tur sıralamayı izleyebilir.
+- **Yerler yalnızca `sortBy` ile belirlenir.** Parçalar ve etiket parçaları yalnızca tarama sırasını şekillendirir.
+- **Filtrelerden geçen her bulunan varlık her tur skorlanır**, bütçesiz bir yer beklerken de; böylece yeri skorunu izleyebilir. Konsolda, bulunan bir varlığın **score** sütunu yerinin izlediği skoru gösterir.
+
+İki okuma, profile bir varlığın nerede durduğunu söyler: bulunan varlıklar arasında özel skora göre sırası olan `scoring.rank` ve bir yeri olup olmadığını gösteren `scoring.isSelected`. İkisi de özel skorlama gerektirir ve onsuz bunları kullanan bir profil yüklenirken reddedilir. Kendi skoru bilinmeyen bir varlık sıra okumaz; bu yüzden onun üzerindeki bir denetim `onUnknown` dalına gider, yeri ise yine `sortUnknownLast` ile belirlenir. Satış yönü bunları, ilk sıraların dışına düşen bir varlıktan çıkıp yerini daha iyisine açmak için kullanabilir. Okumalar için bkz. [Basit Metrikler](040-metrics/020-simple-metrics.md#bir-varlığın-özel-skora-göre-nerede-durduğu), eksiksiz bir profil için [Momentum Rotasyonu](015-recipes/080-momentum-rotation.md).
+
+Özel skorlama kapalıyken yerler, tarama sırası ve emirler tam olarak [Bulunan varlıkları sınırlamak](030-assets-and-budget.md#bulunan-varlıkları-sınırlamak) bölümünde anlatıldığı gibi çalışır.
 
 > Not: özel skorlama etkinken, süreç yeniden başlatıldıktan sonraki ilk tur yalnızca ölçüm yapar ve aksiyon almaz. Nedeni için bkz. [Mimari › Özel skorlama](150-architecture.md#özel-skorlama).

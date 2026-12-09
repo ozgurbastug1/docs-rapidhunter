@@ -11,7 +11,7 @@ That opens up six kinds of number a single exchange connection cannot produce:
 - **History and totals.** Figures that would cost hundreds of requests, or minutes of computing, to rebuild from an exchange on every [round](../140-glossary.md#round).
 - **[Pool directives](#pool-directives).** Controls your own pool keeps centrally - a kill switch, a slider, a table of per-asset instructions - so a running strategy can be steered without being redeployed. Not a market reading at all, but read the same way.
 
-You do not configure a connection, a key, or a secret for any of this. When a strategy that declares platform metrics is deployed, the platform link is arranged for you behind the scenes. The interface underneath is the [platform API](../140-glossary.md#platform-api), the same data surface the platform's own tools read.
+You do not configure a connection, a key, or a secret for any of this. When a strategy that declares platform metrics is deployed, the platform link is arranged for you behind the scenes. The interface underneath is the [platform API](../140-glossary.md#platform-api), the same data surface the platform's own tools read, and the [Platform API page](https://trademire.ai/papi.html) of the TradeMire website describes it request by request.
 
 > **Looking for the list of what you can actually name?** The paths used as examples on this page are illustrative. For the exact list of categories, field groups and fields available right now, which parameters each one expects, and the kind of value it returns, see the **[Platform Metrics Reference](026-platform-metrics-reference.md)** — a generated appendix that tracks the current catalog.
 
@@ -279,6 +279,10 @@ The platform computes the common technical indicators for you, over its own pric
 
 Each one arrives already calculated, so there is no price history to keep and nothing to recompute on your side between rounds. And because every indicator is its own number, **no projection is involved** - you name the value and you are done.
 
+### Any indicator, with any settings
+
+The readings below are a fixed set. To read any of 439 chart indicators with any settings of your own, worked out on the node from the platform's candles, declare a [chart metric](027-chart-metrics.md) instead.
+
 ### Which indicators are available
 
 **You pick an indicator by name, not by parameter.** The common lookbacks are published as separate readings, the way charting tools present them, so choosing the speed is choosing the field: `ema9_val` and `ema50_val` are two different values rather than one value with a setting. There is no bare `ema_val`, and naming one is a load error.
@@ -335,7 +339,7 @@ Names starting with `sig_` belong to the conditions built on the tuning page (se
 
 ### Choosing the candle length
 
-You ask for a reading by **the length of one candle**, not by a named period. `interval` sets it, and the candle length decides how far back the calculation looks, since each length keeps a history of its own.
+You ask for a reading by **the length of one candle**, not by a named period. `interval` sets it, and the candle length decides how far back the calculation looks, since each length keeps a history of its own. How much history each length keeps is the platform's choice, and the table shows what it keeps today.
 
 | `interval` | Each candle | Candles kept | Reaching back about |
 | --- | --- | ---: | --- |
@@ -419,13 +423,15 @@ The same runnable profile linked above gates on a macro index before it acts, so
 
 The categories so far describe the market or your own trading. `pools` describes something different: **controls your pool keeps centrally, that you set outside the profile.** A directive is a kill switch, a slider, a threshold, a choice from a list, or a table of per-asset instructions - written once in the pool, read by every strategy that names it. It is how you steer a running strategy without redeploying it.
 
+A directive is usually set on the pool's page, but an outside system can set it too. Turn on **Writable through the Platform API** among the directive's settings, and your own script or service changes it with [Set Directive Value](https://trademire.ai/papi.html#pool-directive-set), or [Set Directive Values](https://trademire.ai/papi.html#pool-directives-set) for several at once, using a Platform API key bound to the pool with write access. The [Platform API page](https://trademire.ai/papi.html) of the TradeMire website describes both requests, and each change is recorded against the key that made it. **Writable by external agents** opens the same directive to an assistant you connect through MCP.
+
 Each directive has a short name your pool gave it, and you pin that name in `override`:
 
 ```jsonc
 "metricsPlatform": {
   "tradingEnabled": {
     "use": "pools.directiveValue.number",           // The value as a plain number
-    "override": { "directiveKey": "trading-on" }    // Which directive, pinned by you
+    "override": { "directiveKey": "trading_on" }    // Which directive, pinned by you
   }
 }
 ```
@@ -462,22 +468,53 @@ A choice is text, so it needs a projection, and a table of entries needs a `path
 "metricsPlatform": {
   "riskIsHigh": {                                    // A choice reduced to a gate
     "use": "pools.directiveValue.text",
-    "override": { "directiveKey": "risk-appetite" },
+    "override": { "directiveKey": "risk_appetite" },
     "project": { "equals": "Aggressive" }            // 1 when that choice is in use, 0 otherwise
   },
   "perAssetCap": {                                   // One entry out of a table
     "use": "pools.directiveValue.entries",
-    "override": { "directiveKey": "asset-caps" },
+    "override": { "directiveKey": "asset_caps" },
     "project": { "path": "BTC", "toNumber": true }   // The entry named BTC, read as a number
   }
 }
 ```
 
+### Following the asset being scanned
+
+A table of per-asset entries is most useful when each asset reads its own entry. Write `{asset}` where the asset's name goes, and every asset the round scans reads the entry under its own name:
+
+```jsonc
+"metricsPlatform": {
+  "isFavorite": {                                      // Is the scanned asset in the table?
+    "use": "pools.directiveValue.entries",
+    "override": { "directiveKey": "favorite_assets" },
+    "project": { "has": "{asset}" }                    // 1 when it has an entry, 0 when it has none
+  },
+  "favoriteNumber": {                                  // The scanned asset's own entry
+    "use": "pools.directiveValue.entries",
+    "override": { "directiveKey": "favorite_assets" },
+    "project": { "path": "{asset}" }                   // The number stored for it
+  }
+}
+```
+
+- **The directive is still read once per refresh, for the whole round.** The strategy keeps every entry of the answer and hands each asset its own, so a table of two hundred assets costs one request, like any other directive.
+- **An asset missing from the table reads `0` for `has`, and no value for `path`.** `has` answers a yes-or-no question, so an absent asset is a plain no. `path` asks for a value that is not there, so the check takes its `onUnknown` branch.
+- **Both read no value when the directive itself is not known** - never set, not readable through the Platform API, not answering, or too old to trust. That happens for every asset at once, and `onUnknown` decides what it means. When the table gates buying, send `onUnknown` to a skip.
+- **Names are matched without regard to capitals**, so an entry written `btc` still belongs to `BTC`.
+- `has` also takes a fixed name, `{ "has": "BTC" }`, and works on a list of words as well as on a table.
+- `{asset}` is written once: as one whole step of `path` (`"limits.{asset}"`, never `"x{asset}"`), or as the name in `has`.
+- `{asset}` belongs to readings that are the same for the whole round, such as a directive. A reading that is already asked asset by asset, such as a ticker, has nothing to pick, and naming `{asset}` there stops the profile from loading.
+
+A directive narrows what the strategy acts on; it never adds an asset. Only the assets the profile scans - its fixed list, or what its dynamic filters let through - are ever looked up in the table.
+
+The **Favorite Assets** template on the pool's directives page creates such a table: asset names in capitals, each with a number from 0 to 100, under the key `favorite_assets` unless that key is taken. The [Favorite Assets recipe](../015-recipes/070-favorite-assets.md) builds a whole strategy on it.
+
 ### Three traps
 
 - **A choice matches on its label, not its key.** `text` carries the readable name of the option, which is what the pool typed when defining it, not the short key underneath. Write `{ "equals": "Aggressive" }`, and expect the metric to stop matching if someone renames the label.
 - **A table's `text` is a summary, not the value.** For a Map, `text` is the first few entries and a count of the rest, truncated. It is there so a listing can show something. Never project off it - use `entries` with a `path`.
-- **The path is fixed per entry.** `{ "path": "BTC" }` names one entry when the profile loads, so a table of per-asset instructions cannot follow whichever asset the round is scanning. One metric reads one entry.
+- **A fixed path reads one entry for every asset.** `{ "path": "BTC" }` names one entry when the profile loads, and every asset of the round reads that same entry. To read whichever asset the round is scanning, write `{asset}` instead, as shown above.
 
 `updatedOn` is published beside the value, so a strategy can refuse to act on a directive nobody has touched in a long while. Reading a directive costs the pool's own allowance and is refreshed on the same terms as everything else on this page.
 
@@ -485,14 +522,16 @@ A choice is text, so it needs a projection, and a table of entries needs a `path
 
 Platform metrics are not read fresh from the platform every time an expression mentions them. That would be far too many requests. Instead:
 
-- **Values are refreshed on a schedule.** Each declared metric has its own refresh clock. Between refreshes, every read in every state check returns the value from the last refresh, at no cost and with no waiting. This is why a state check never stalls on a platform metric.
-- **Identical questions are asked once.** If two strategies on the same machine both want the aggregate last price of `BTC`, that is one request, and both read the result. Public data is shared this way across every strategy on the machine, so the more strategies you run, the cheaper each one gets.
-- **Bulk beats one-by-one, automatically.** When a metric is needed for many assets, the strategy compares the cost of one list request covering all of them against the cost of one request per asset, and takes whichever is cheaper. You do not choose; it is decided when the profile loads and revisited when your asset list changes materially. A list request also warms up assets no metric has asked about yet, so it usually wins.
-- **Only the assets the strategy can act on are asked about.** A value read per asset is asked for the assets the profile names, the assets your dynamic filters let through, and anything held or with an open order - never for every asset the exchange lists. When that is more than one pass may ask about, the next pass carries on where the last one stopped, spreading the assets over the value's own pace rather than asking in one burst.
+- **Values are refreshed on a schedule.** Each value is refreshed on its own clock: a refresh is due once its interval has passed, however quickly the rounds follow each other. Between refreshes, every read in every state check returns the value from the last refresh, at no cost and with no waiting. This is why a state check never stalls on a platform metric.
+- **Metrics that ask the same question walk together.** Metrics on the same field group with the same pinned selectors ask the platform the same question, whatever field each one takes from the answer and however it reduces it. When they follow the scanned asset, they walk the assets the strategy tracks together, each pass asking every asset once, and each metric takes its own value from that one answer: 19 such metrics over the same 19 assets cost 19 calls a pass, rather than a walk of 19 calls each.
+- **Identical questions are asked once.** If two strategies on the same machine both want the aggregate last price of `BTC`, that is one request, and both read the result. Public data is shared this way across every strategy on the machine, so the more strategies you run, the cheaper each one gets. A strategy asks the platform only a limited number of times per round, so that a round never waits on hundreds of calls. An answer already on the machine costs nothing against that number, whether another metric or another strategy asked for it moments before or is asking for it right now.
+- **A list reading asks for exactly the tracked items.** Some values are read from a list, where one call answers for many items at once, such as the market list or a venue's asset tickers. Where the list can be asked for names, the strategy asks for exactly its tracked items, up to 100 names a call, so 19 assets are one call per refresh and 250 are three. Where a value can also be read one item at a time, the strategy takes the list when that costs fewer calls. You do not choose; it is decided when the profile loads and revisited when your asset list changes materially.
+- **Nothing drops out silently.** A tracked item that a list's answer leaves out, such as a pair the platform does not list, is named once in the console, and its metrics have no value, so their checks take the `onUnknown` branch. A list that cannot be asked for names is read from its first page only, and the tracked items that page left out are named once in the console the same way.
+- **Only the assets the strategy can act on are asked about.** A value read per asset is asked for the assets the profile names, the assets your dynamic filters let through, and anything held or with an open order - never for every asset the exchange lists. When a pass needs more calls than one round may make, it carries on in the next round where it stopped, spreading the assets over the value's own pace rather than asking in one burst. Each value is trusted for longer than a pass takes, so none expires before its asset comes round again. When a pass runs longer than planned, because the strategy tracks more assets than its calls per round can serve at that pace, the trust stretches to match and the console says so once, with the numbers.
 
 **You do not set the refresh interval, and there is nothing to tune.** The strategy works out a pace for each value on its own and keeps adjusting it while it runs.
 
-It starts from what the platform says about each value. Every value in the catalog comes with how often it actually changes, so a cross-exchange price begins on a few-second cycle while a macro series begins on an hourly one - without you writing either number.
+It starts from what the platform says about each value. Every value in the catalog comes with how often it actually changes, so a cross-exchange price begins on a few-second cycle while a macro series begins on an hourly one - without you writing either number. Metrics that walk together keep the pace of the most demanding of them.
 
 From there it adapts to what it sees:
 
@@ -500,9 +539,9 @@ From there it adapts to what it sees:
 - **The moment an answer changes**, the interval snaps straight back to where it started, so a value that comes back to life is picked up at once rather than gradually.
 - **The interval never leaves its band.** It never goes quicker than the request allowance permits, and never stretches past a bounded multiple of where it began. A value cannot drift into being hours stale just because it went quiet for a while.
 
-Two consequences worth knowing:
+Three consequences worth knowing:
 
-- **Each platform value has its own request allowance, shared by every metric that reads it.** Several metrics reading the same value draw on one allowance, so their intervals are set together to fit inside it. Metrics asking for the *same thing* - the same value and the same selectors - are one request and are counted once. Where the platform answers every venue in one per-exchange listing, metrics pinned to four different venues of it ask the same thing and cost one request, each still reading its own venue's row; where the address takes the venue as a selector, each venue is a request of its own.
+- **Each platform value has its own request allowance, shared by every metric that reads it.** The allowance is your pool's, so every strategy of the pool draws on it, on any machine. The [Platform API page](https://trademire.ai/papi.html) lists each request's current rate limit. Several metrics reading the same value draw on one allowance, so their intervals are set together to fit inside it; when the pool's strategies together ask for more, the platform refuses and the metrics back off. Metrics asking for the *same thing* - the same value and the same selectors - are one request and are counted once. Where the platform answers every venue in one per-exchange listing, metrics pinned to four different venues of it ask the same thing and cost one request, each still reading its own venue's row; where the address takes the venue as a selector, each venue is a request of its own.
 - **Timing is never a promise.** If your logic depends on a value being no older than some number of seconds, do not assume it. Compare against a value the strategy measures itself instead.
 - **How fresh a value is and how far behind it is are different questions.** Refreshing tells you when the platform last asked. It says nothing about how old the answer was when it arrived. A share price given away for free is commonly a quarter of an hour behind the real market, so it can be freshly fetched and still describe a market that has moved on. Where that applies, the value carries `sourceDelaySecs` beside it, saying how many seconds behind it is. The field is absent when the price is of this moment, so its absence means live rather than unknown. Asset prices are live and carry nothing; share prices from a delayed feed carry their delay. If your logic should stand aside on an old price, read that value and check it rather than assuming.
 
@@ -529,10 +568,10 @@ A good habit: give every state that touches a platform metric an `onUnknown` you
 
 ## Using platform metrics elsewhere
 
-Platform metrics sit between simple and derived metrics in the dependency chain:
+Platform metrics sit between simple and chart metrics in the dependency chain:
 
 ```
-constant → simple → platform → derived → functional → temporal → alternative → final
+constant → simple → platform → chart → derived → functional → temporal → alternative → final
 ```
 
 So everything to the right can use them:

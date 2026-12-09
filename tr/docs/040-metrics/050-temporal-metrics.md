@@ -1,5 +1,5 @@
 # Zamansal Metrikler
-Basit, platform, türetilmiş ve fonksiyonel metriklerin zamana göre belli bir kayan pencerede takibini yapıp, bu kayan pencere içindeki kutucuk/mumlar arası farklı kombinasyonları kullanarak piyasadaki göstergeleri tanımlamak, zamansal metrikler vasıtası ile mümkündür. Örnek bir yapı şu şekilde tanımlanmıştır:
+Basit, platform, grafik, türetilmiş ve fonksiyonel metriklerin zamana göre belli bir kayan pencerede takibini yapıp, bu kayan pencere içindeki kutucuk/mumlar arası farklı kombinasyonları kullanarak piyasadaki göstergeleri tanımlamak, zamansal metrikler vasıtası ile mümkündür. Örnek bir yapı şu şekilde tanımlanmıştır:
 
 ```jsonc
 "metricsTemporal": {
@@ -33,9 +33,11 @@ Basit, platform, türetilmiş ve fonksiyonel metriklerin zamana göre belli bir 
 },
 ```
 
+> **Zamansal mı, grafik mi?** Zamansal bir metrik, strateji çalışırken gözlemlediği değerlerle dolar. Bu yüzden boş başlar. [Grafik metriği](027-chart-metrics.md) ise ilk turdan hazırdır, çünkü düğüm onu platformun mumlarından hesaplar.
+
 Yukarıda örneği verilen örneklerde `10` adet kayan pencereli mumdan oluşur, her bir mumun süresi de `60` saniyedir. Yukarıdaki `"calculate"` yapısı içinde oluşturulan zamansal metriklerin tanımlamalarında çok farklı varsayımlar yapılıp karmaşık göstergeler oluşturulabilir. Genel olarak:
 - Fonksiyonel metriklerde olduğu gibi herhangi bir aritmetik işlem ve dahili fonksiyonlar (örneğin `log2`, `max`) kullanılabilir
-- Daha önceden tanımlanmış sabit, basit, platform, türetilmiş, fonksiyonel ve zamansal metrikler kullanılabilir.
+- Daha önceden tanımlanmış sabit, basit, platform, grafik, türetilmiş, fonksiyonel ve zamansal metrikler kullanılabilir.
 - **Hesaplayıcılar**: Tüm pencereyi kapsayan, örneğin `high`, `last`, `open`, vs. ya da seçiciler ile belli bir kutucuğu hedefleyen hesaplayıcılar kullanılabilir. Tüm hesaplayıcılar ve çeşitleri için aşağıdaki bölümlere bakınız.
 - **Seçiciler**: Tüm penceredeki mumlar, belli bir mum, belli bir mum aralığı, ya da filtrelenmiş mum aralığında hesaplayıcılar uygulanabilir. Tek bir mum seçimi için `bin{...}`, çoklu mum seçimi için `bins{...}` notasyonu kullanılır ve `.` işaretinden sonra da hesaplayıcı uygulanır, örneğin `bin{1}.open` ile en eski mumun açılış fiyatını elde ederiz. Herhangi bir seçici olmadan bir hesaplayıcı kullanıldığında tüm penceredeki kutucuklar/mumlar dikkate alınır.
 - İkinci dereceden zamansal metrikler tanımlanabilir, yani daha önceden tanımlanmış zamansal bir metriğin son değerini alıp tekrar başka bir zamansal oluşturulabiliriz (örneğin yukarıdaki `changeEvolution` grubundaki zamansal metrikler), bu sayede mum/kutucuklar oluşturulur ve daha da kompleks göstergeler oluşturulabilir.

@@ -1,0 +1,189 @@
+// *****************************************************************************
+// Tarif: Trailing Çıkışlı Trend Tutma
+// *****************************************************************************
+// Dört saatlik trend yukarıdayken ve fiyat hızlı ortalamasından kaçmamışken al;
+// tut ve üç çıkıştan ilkinde sat: ortalama alım fiyatının altında bir zarar
+// durdurma, kârdayken günün zirvesinin altında bir trailing çıkış ya da
+// trendin aşağı dönmesi.
+// docs/015-recipes/060-trend-hold-trailing-exit.md ile eşleniktir.
+// *****************************************************************************
+{
+  "portfolioAsset": "USDT",
+  "useBuySide": true,
+  "useSellSide": true,
+  "fakeMode": true,
+  "insistBuySideIfHold": false,
+  "radarHours": 0,
+
+  "fixed": {
+    "enabled": true,
+    "assetsSpecific": ["BTC", "ETH", "SOL"]
+  },
+
+  "budget": {
+    "portfolio": "100%",
+    "dust": 1,
+    "default": {
+      "compete": 30,               // Varlık başına pozisyon: dolu bir pozisyon alım tarafına yerleştirecek bir şey bırakmaz
+      "max": 30,
+      "tolerance": 0,
+      "keep": 0
+    }
+  },
+
+  "metricsConstant": {
+    "entryGap":     1.0,           // Yalnızca satış fiyatı hızlı ortalamanın en fazla bu kadar üstündeyken al, yüzde olarak
+    "stopLossPct": -6.0,           // En iyi alış ortalama alım fiyatının bu kadar altındayken sat, yüzde olarak
+    "trailPct":    -4.0            // Kârdayken, en iyi alış günün zirvesinin bu kadar altındayken sat, yüzde olarak
+  },
+
+  "metricsPlatform": {
+    "emaFast": {                                       // Dört saatlik mumların hızlı ortalaması
+      "use": "markets.marketIndicators.ema9_val",
+      "override": { "interval": "4h" }
+    },
+    "emaSlow": {                                       // Yavaş olan: hızlı olan onun üstündeyken trend yukarıdadır
+      "use": "markets.marketIndicators.ema21_val",
+      "override": { "interval": "4h" }
+    }
+  },
+
+  "metricsSimple": {
+    "marketSummary": {
+      "bestBid": true,
+      "bestAsk": true,
+      "lastPrice": { "approximate": true }
+    },
+    "balance": {
+      "avgBuyPrice": true,
+      "converted_total": true
+    }
+  },
+
+  "metricsFunctional": {
+    // Satış fiyatının hızlı ortalamanın ne kadar üstünde durduğu, yüzde olarak
+    "entryRoom": "100.0 * (marketSummary.bestAsk / emaFast) - 100.0",
+
+    // En iyi alışın ortalama alım fiyatından ne kadar uzakta durduğu, yüzde olarak, altındaysa negatif
+    "fromBasis": "100.0 * (marketSummary.bestBid / balance.avgBuyPrice) - 100.0"
+  },
+
+  "metricsTemporal": {
+    "dayPrice": {
+      "use":         "marketSummary.lastPrice",
+      "binSecs":     900,          // On beş dakikalık bin'ler
+      "counts":      96,           // On beş dakikalık 96 bin, yani son gün
+      "minimumBins": 4,            // Değerler ilk saatten sonra gelir
+      "calculate": {
+        "fromPeak": "100.0 * (marketSummary.bestBid / high) - 100.0" // En iyi alışın pencerenin en yüksek fiyatının ne kadar altında durduğu, yüzde olarak
+      }
+    }
+  },
+
+  "limitsSimple": {
+    "innerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 0, "side": "buy"  },
+    "outerBuy":  { "refMetric": "marketSummary.bestBid", "percentageOffset": 3, "side": "buy"  },
+    "innerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 0, "side": "sell" },
+    "outerSell": { "refMetric": "marketSummary.bestAsk", "percentageOffset": 3, "side": "sell" }
+  },
+
+  "ordersLimitSimple": {
+    "trendBuy": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "buy"
+    },
+    "exitSell": {
+      "mode": "hard",
+      "limits": { "inherit": true, "innerExtra": [], "outerExtra": [], "skippable": [] },
+      "price": "0.1%",
+      "budget": "100%",
+      "side": "sell"
+    }
+  },
+
+  "actionsSimple": {          // Bir durumun yönlendirebilmesi için basit aksiyonlar önce tanımlanmalıdır
+    "misc": {
+      "skip": true            // Bu turda varlığa dokunma
+    }
+  },
+
+  "actionsCompetition": {
+    "enterTrend": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerBuy"],
+      "limitsOuter": ["outerBuy"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["trendBuy"]
+    },
+    "exitTrend": {
+      "budgetFactor": 1.0,
+      "rateFactor": 1.0,
+      "limitsInner": ["innerSell"],
+      "limitsOuter": ["outerSell"],
+      "limitsSkippable": [],
+      "orderStepPercentage": 0.1,
+      "orderCountPerPrice": 1,
+      "orderDistribution": ["exitSell"]
+    }
+  },
+
+  "states": {
+    // Alım tarafı: katı bir giriş, trend yukarıda ve fiyat hızlı ortalamasına yakın
+    "checkEntry": {
+      "check":     "emaFast > emaSlow && entryRoom >= 0.0 && entryRoom <= entryGap",
+      "onTrue":    "enterTrend",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    },
+
+    // Satış tarafı: üç daha gevşek çıkış, geçerli olan ilki satar
+    "checkStop": {
+      "check":     "fromBasis <= stopLossPct",
+      "onTrue":    "exitTrend",
+      "onFalse":   "checkTrail",
+      "onUnknown": "checkTrail"
+    },
+    "checkTrail": {
+      "check":     "fromBasis > 0.0 && dayPrice.fromPeak <= trailPct",
+      "onTrue":    "exitTrend",
+      "onFalse":   "checkTrend",
+      "onUnknown": "checkTrend"
+    },
+    "checkTrend": {
+      "check":     "emaFast < emaSlow",
+      "onTrue":    "exitTrend",
+      "onFalse":   "misc.skip",
+      "onUnknown": "misc.skip"
+    }
+  },
+  "stateBeginBuy":  "checkEntry",
+  "stateBeginSell": "checkStop",
+
+  "rateLimitations": {
+    "sec": 0.1,
+    "min": "+",
+    "hour": "+",
+    "day": "+"
+  },
+
+  "console": {
+    "level": "competing"
+  },
+
+  "errorHandling": {                // Stratejiyi durdurmak yerine hata veren varlığı kısa süre duraklat
+    "enabled": true,
+    "roundPauseThreshold": "25%",
+    "always": {
+      "enabled": true,
+      "assets": "all",
+      "endpointOnly": false,
+      "skipAndScheduleSecs": 60
+    }
+  }
+}

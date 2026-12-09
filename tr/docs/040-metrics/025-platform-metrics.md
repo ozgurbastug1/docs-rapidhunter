@@ -11,7 +11,7 @@ Bu, tek bir borsa bağlantısının üretemeyeceği altı tür sayının kapıs�
 - **Geçmiş ve toplamlar.** Her [turda](../140-glossary.md#tur) bir borsadan yeniden kurulması yüzlerce istek ya da dakikalarca hesaplama gerektirecek rakamlar.
 - **[Havuz direktifleri](#havuz-direktifleri).** Kendi havuzunuzun merkezî olarak tuttuğu kontroller - bir kill switch, bir kaydırıcı, varlık başına talimat tablosu - böylece çalışan bir strateji yeniden yayına alınmadan yönlendirilebilir. Hiç de bir piyasa ölçümü değildir, ama aynı şekilde okunur.
 
-Bunların hiçbiri için bağlantı, anahtar veya gizli bilgi yapılandırmazsınız. Platform metriği tanımlayan bir strateji yayına alındığında, platform bağlantısı sizin adınıza arka planda kurulur. Altta yatan arayüz [platform API](../140-glossary.md#platform-api)'dir; platformun kendi araçlarının okuduğu veri yüzeyinin aynısı.
+Bunların hiçbiri için bağlantı, anahtar veya gizli bilgi yapılandırmazsınız. Platform metriği tanımlayan bir strateji yayına alındığında, platform bağlantısı sizin adınıza arka planda kurulur. Altta yatan arayüz [platform API](../140-glossary.md#platform-api)'dir; platformun kendi araçlarının okuduğu veri yüzeyinin aynısı; TradeMire web sitesinin [Platform API sayfası](https://trademire.ai/papi.html) onu istek istek anlatır.
 
 > **Gerçekte hangi adları yazabileceğinizin listesini mi arıyorsunuz?** Bu sayfada örnek olarak kullanılan yollar açıklayıcı amaçlıdır. Şu an mevcut kategorilerin, alan gruplarının ve alanların tam listesi, her birinin hangi parametreleri beklediği ve ne tür bir değer döndürdüğü için **[Platform Metrikleri Referansı](026-platform-metrics-reference.md)**'na bakın - güncel kataloğu izleyen, üretilmiş bir ek.
 
@@ -279,6 +279,10 @@ Platform, alışılmış teknik göstergeleri kendi fiyat geçmişi üzerinde si
 
 Her biri hesaplanmış olarak gelir; dolayısıyla tutulacak fiyat geçmişi ve turlar arasında sizin tarafınızda yeniden hesaplanacak bir şey yoktur. Her gösterge kendi başına bir sayı olduğu için de **hiçbir indirgeme söz konusu değildir** - değerin adını yazarsınız ve iş biter.
 
+### Herhangi bir grafik göstergesi, istediğiniz ayarlarla
+
+Aşağıdaki okumalar sabit bir kümedir. 439 grafik göstergesinden herhangi birini kendi ayarlarınızla okumak için, düğümde platformun mumlarından hesaplanan bir [grafik metriği](027-chart-metrics.md) tanımlayın.
+
 ### Hangi göstergeler mevcut
 
 **Bir göstergeyi parametreyle değil, adıyla seçersiniz.** Yaygın geriye bakış süreleri, grafik araçlarının sunduğu gibi ayrı ölçümler olarak yayımlanır; dolayısıyla hızı seçmek, alanı seçmektir: `ema9_val` ve `ema50_val` bir ayarı olan tek bir değer değil, iki farklı değerdir. Çıplak bir `ema_val` yoktur ve böyle bir ad yazmak yükleme hatasıdır.
@@ -335,7 +339,7 @@ Platform her göstergenin alanlarının yanında, neyi ölçtüğünü ve genell
 
 ### Mum uzunluğunu seçmek
 
-Bir ölçümü, adlandırılmış bir periyotla değil, **tek bir mumun uzunluğuyla** istersiniz. Bunu `interval` belirler ve mum uzunluğu hesaplamanın ne kadar geriye baktığını belirler; çünkü her uzunluk kendine ait bir geçmiş tutar.
+Bir ölçümü, adlandırılmış bir periyotla değil, **tek bir mumun uzunluğuyla** istersiniz. Bunu `interval` belirler ve mum uzunluğu hesaplamanın ne kadar geriye baktığını belirler; çünkü her uzunluk kendine ait bir geçmiş tutar. Her uzunluğun ne kadar geçmiş tuttuğu platformun tercihidir ve tablo bugün neyi tuttuğunu gösterir.
 
 | `interval` | Her mum | Tutulan mum | Yaklaşık olarak geriye |
 | --- | --- | ---: | --- |
@@ -419,13 +423,15 @@ Yukarıda bağlantısı verilen çalıştırılabilir profil, harekete geçmeden
 
 Şimdiye kadarki kategoriler piyasayı ya da kendi işlemlerinizi tanımlıyordu. `pools` farklı bir şeyi tanımlar: **havuzunuzun merkezî olarak tuttuğu, profilin dışında ayarladığınız kontroller.** Bir direktif; bir kill switch, bir kaydırıcı, bir eşik, listeden bir seçim ya da varlık başına talimat tablosudur - havuzda bir kez yazılır, adını yazan her strateji tarafından okunur. Çalışan bir stratejiyi yeniden yayına almadan yönlendirme biçiminiz budur.
 
+Bir direktif genellikle havuzun sayfasında ayarlanır, ama dışarıdaki bir sistem de ayarlayabilir. Direktifin ayarları arasında **Writable through the Platform API**'yi açın; böylece kendi betiğiniz ya da servisiniz, havuza bağlı ve yazma erişimli bir Platform API anahtarıyla onu [Set Directive Value](https://trademire.ai/papi.html#pool-directive-set) ile, birkaçını birden ise [Set Directive Values](https://trademire.ai/papi.html#pool-directives-set) ile değiştirir. TradeMire web sitesinin [Platform API sayfası](https://trademire.ai/papi.html) iki isteği de anlatır ve her değişiklik, onu yapan anahtara kaydedilir. **Writable by external agents** aynı direktifi MCP üzerinden bağladığınız bir asistana açar.
+
 Her direktifin havuzunuzun verdiği kısa bir adı vardır ve o adı `override` içinde sabitlersiniz:
 
 ```jsonc
 "metricsPlatform": {
   "tradingEnabled": {
     "use": "pools.directiveValue.number",           // Değer, düz bir sayı olarak
-    "override": { "directiveKey": "trading-on" }    // Hangi direktif, sizin tarafınızdan sabitlenir
+    "override": { "directiveKey": "trading_on" }    // Hangi direktif, sizin tarafınızdan sabitlenir
   }
 }
 ```
@@ -462,22 +468,53 @@ Bir seçim metindir, dolayısıyla indirgeme ister; adlandırılmış girdilerde
 "metricsPlatform": {
   "riskIsHigh": {                                    // Bir seçim, kapıya indirgenmiş
     "use": "pools.directiveValue.text",
-    "override": { "directiveKey": "risk-appetite" },
+    "override": { "directiveKey": "risk_appetite" },
     "project": { "equals": "Aggressive" }            // O seçim kullanımdaysa 1, değilse 0
   },
   "perAssetCap": {                                   // Bir tablodan tek bir girdi
     "use": "pools.directiveValue.entries",
-    "override": { "directiveKey": "asset-caps" },
+    "override": { "directiveKey": "asset_caps" },
     "project": { "path": "BTC", "toNumber": true }   // BTC adlı girdi, sayı olarak okunmuş
   }
 }
 ```
 
+### Taranan varlığı izlemek
+
+Varlık başına girdilerden oluşan bir tablo, her varlık kendi girdisini okuduğunda en yararlıdır. Varlığın adının geleceği yere `{asset}` yazın; turun taradığı her varlık kendi adı altındaki girdiyi okur:
+
+```jsonc
+"metricsPlatform": {
+  "isFavorite": {                                      // Taranan varlık tabloda mı?
+    "use": "pools.directiveValue.entries",
+    "override": { "directiveKey": "favorite_assets" },
+    "project": { "has": "{asset}" }                    // Girdisi varsa 1, yoksa 0
+  },
+  "favoriteNumber": {                                  // Taranan varlığın kendi girdisi
+    "use": "pools.directiveValue.entries",
+    "override": { "directiveKey": "favorite_assets" },
+    "project": { "path": "{asset}" }                   // Onun için saklanan sayı
+  }
+}
+```
+
+- **Direktif yine de tazeleme başına bir kez, tüm tur için okunur.** Strateji yanıttaki her girdiyi tutar ve her varlığa kendi girdisini verir; dolayısıyla iki yüz varlıklı bir tablo, her direktif gibi tek bir isteğe mal olur.
+- **Tabloda olmayan bir varlık `has` için `0` okur, `path` için ise değer okumaz.** `has` evet-hayır sorusunu yanıtlar, bu yüzden olmayan bir varlık düz bir hayırdır. `path` orada olmayan bir değer ister, bu yüzden kontrol `onUnknown` dalına gider.
+- **Direktifin kendisi bilinmediğinde ikisi de değer okumaz** - hiç ayarlanmamış, Platform API üzerinden okunabilir değil, yanıt vermiyor ya da güvenilemeyecek kadar eski. Bu her varlık için aynı anda olur ve bunun ne anlama geldiğine `onUnknown` karar verir. Alımlar tabloya bağlıysa `onUnknown`'ı bir atlamaya yönlendirin.
+- **Adlar büyük/küçük harfe bakılmadan eşleşir**; yani `btc` yazılmış bir girdi yine `BTC`'ye aittir.
+- `has` sabit bir ad da alır, `{ "has": "BTC" }`, ve bir tabloda olduğu kadar sözcük listesinde de çalışır.
+- `{asset}` yalnızca bir kez yazılır: `path`'in tam bir adımı olarak (`"limits.{asset}"`, asla `"x{asset}"` değil) ya da `has` içindeki ad olarak.
+- `{asset}`, tüm tur için aynı olan okumalara aittir; örneğin bir direktif. Zaten varlık varlık istenen bir okumada, örneğin bir ticker'da, seçilecek bir şey yoktur ve oraya `{asset}` yazmak profilin yüklenmesini durdurur.
+
+Bir direktif stratejinin üzerinde işlem yaptığı şeyi daraltır; asla varlık eklemez. Tabloda yalnızca profilin taradığı varlıklar - sabit listesi ya da dinamik filtrelerinin geçirdikleri - aranır.
+
+Havuzun direktifler sayfasındaki **Favorite Assets** şablonu böyle bir tablo oluşturur: büyük harfli varlık adları, her biri 0 ile 100 arasında bir sayıyla, anahtar alınmadıysa `favorite_assets` anahtarı altında. [Havuzdan Favori Varlıklar tarifi](../015-recipes/070-favorite-assets.md) bunun üzerine eksiksiz bir strateji kurar.
+
 ### Üç tuzak
 
 - **Bir seçim, anahtarıyla değil etiketiyle eşleşir.** `text`, seçeneğin okunabilir adını taşır; yani havuz onu tanımlarken yazdığı adı, altındaki kısa anahtarı değil. `{ "equals": "Aggressive" }` yazın ve birisi etiketi değiştirirse metriğin eşleşmeyi bırakmasını bekleyin.
 - **Bir tablonun `text`'i değer değil, özettir.** Map için `text`, ilk birkaç girdi ve kalanların sayısıdır; kırpılmıştır. Bir listelemenin bir şey gösterebilmesi için oradadır. Ondan asla indirgeme yapmayın - `path` ile birlikte `entries` kullanın.
-- **Yol girdi başına sabittir.** `{ "path": "BTC" }` profil yüklenirken tek bir girdiyi adlandırır; dolayısıyla varlık başına talimat tablosu, turun o an ne taradığını izleyemez. Bir metrik bir girdi okur.
+- **Sabit bir yol her varlık için tek bir girdi okur.** `{ "path": "BTC" }` profil yüklenirken tek bir girdiyi adlandırır ve turdaki her varlık aynı o girdiyi okur. Turun o an taradığı varlığı okumak için yukarıda gösterildiği gibi onun yerine `{asset}` yazın.
 
 `updatedOn`, değerin yanında yayımlanır; böylece bir strateji uzun süredir kimsenin dokunmadığı bir direktife göre hareket etmeyi reddedebilir. Bir direktifi okumak havuzun kendi kotasından harcar ve bu sayfadaki her şeyle aynı koşullarda tazelenir.
 
@@ -485,14 +522,16 @@ Bir seçim metindir, dolayısıyla indirgeme ister; adlandırılmış girdilerde
 
 Platform metrikleri, bir ifade onlardan her söz ettiğinde platformdan taze okunmaz. Bu çok fazla istek olurdu. Bunun yerine:
 
-- **Değerler bir programa göre tazelenir.** Tanımlanan her metriğin kendi tazeleme saati vardır. Tazelemeler arasında, her durum kontrolündeki her okuma son tazelemedeki değeri döndürür; maliyetsiz ve beklemesiz. Bir durum kontrolünün bir platform metriğinde asla takılmamasının nedeni budur.
-- **Aynı sorular bir kez sorulur.** Aynı makinedeki iki strateji `BTC`'nin birleşik son fiyatını istiyorsa bu tek bir istektir ve ikisi de sonucu okur. Genel veri makinedeki her strateji arasında böyle paylaşılır; dolayısıyla ne kadar çok strateji çalıştırırsanız her biri o kadar ucuza gelir.
-- **Toplu istek tek tek olandan otomatik olarak üstündür.** Bir metrik çok sayıda varlık için gerektiğinde strateji, hepsini kapsayan tek bir liste isteğinin maliyetiyle varlık başına birer isteğin maliyetini karşılaştırır ve hangisi ucuzsa onu seçer. Siz seçmezsiniz; profil yüklenirken karar verilir ve varlık listeniz kayda değer biçimde değiştiğinde yeniden gözden geçirilir. Ayrıca bir liste isteği, henüz hiçbir metriğin sormadığı varlıkları da ısıtır; bu yüzden genelde o kazanır.
-- **Yalnızca stratejinin üzerinde işlem yapabileceği varlıklar sorulur.** Varlık başına okunan bir değer; profilin adını verdiği varlıklar, dinamik filtrelerinizin geçirdiği varlıklar ve elde tutulan ya da açık emri olan her şey için sorulur - borsanın listelediği her varlık için değil. Bu, bir geçişte sorulabilecekten fazla varlık ediyorsa sonraki geçiş öncekinin kaldığı yerden devam eder ve varlıklar tek seferde sorulmak yerine değerin kendi temposuna yayılır.
+- **Değerler bir programa göre tazelenir.** Her değer kendi saatinde tazelenir: turlar birbirini ne kadar hızlı izlerse izlesin, aralığı dolduğunda bir tazeleme gerekir. Tazelemeler arasında, her durum kontrolündeki her okuma son tazelemedeki değeri döndürür; maliyetsiz ve beklemesiz. Bir durum kontrolünün bir platform metriğinde asla takılmamasının nedeni budur.
+- **Aynı soruyu soran metrikler birlikte yürür.** Aynı alan grubundaki ve aynı sabitlenmiş seçicilere sahip metrikler, her biri yanıttan hangi alanı alırsa ve onu nasıl indirgerse indirgesin, platforma aynı soruyu sorar. Taranan varlığı izlediklerinde, stratejinin izlediği varlıkları birlikte yürürler: her geçiş her varlığı bir kez sorar ve her metrik değerini o tek yanıttan alır. Aynı 19 varlık üzerindeki 19 böyle metrik, her biri 19 çağrılık ayrı bir yürüyüş yerine geçiş başına 19 çağrıya mal olur.
+- **Aynı sorular bir kez sorulur.** Aynı makinedeki iki strateji `BTC`'nin birleşik son fiyatını istiyorsa bu tek bir istektir ve ikisi de sonucu okur. Genel veri makinedeki her strateji arasında böyle paylaşılır; dolayısıyla ne kadar çok strateji çalıştırırsanız her biri o kadar ucuza gelir. Bir strateji, bir turun yüzlerce çağrıyı beklememesi için tur başına platforma yalnızca sınırlı sayıda soru sorar. Makinede zaten bulunan bir yanıt, bir başka metriğin ya da bir başka stratejinin onu az önce istemiş olması ya da tam şu anda istiyor olması fark etmeksizin, bu sayıya karşı hiçbir şeye mal olmaz.
+- **Bir liste okuması tam olarak izlenen öğeleri ister.** Bazı değerler, tek bir çağrının birçok öğeye birden yanıt verdiği bir listeden okunur; market listesi ya da bir borsanın varlık ticker'ları gibi. Liste adlarla istenebiliyorsa strateji tam olarak izlediği öğeleri ister, çağrı başına en fazla 100 ad; böylece 19 varlık tazeleme başına tek çağrı, 250 varlık üç çağrıdır. Bir değer öğe öğe de okunabiliyorsa strateji, daha az çağrıya mal olduğunda listeyi alır. Siz seçmezsiniz; profil yüklenirken karar verilir ve varlık listeniz kayda değer biçimde değiştiğinde yeniden gözden geçirilir.
+- **Hiçbir şey sessizce düşmez.** İzlenen bir öğe, platformun listelemediği bir parite gibi, bir listenin yanıtında yoksa konsolda bir kez adıyla anılır ve metriklerinin değeri olmaz; bu yüzden denetimleri `onUnknown` dalına gider. Adlarla istenemeyen bir liste yalnızca ilk sayfasından okunur ve o sayfanın dışında kalan izlenen öğeler konsolda aynı şekilde bir kez adıyla anılır.
+- **Yalnızca stratejinin üzerinde işlem yapabileceği varlıklar sorulur.** Varlık başına okunan bir değer; profilin adını verdiği varlıklar, dinamik filtrelerinizin geçirdiği varlıklar ve elde tutulan ya da açık emri olan her şey için sorulur - borsanın listelediği her varlık için değil. Bir geçiş, bir turun yapabileceğinden fazla çağrı gerektiriyorsa sonraki turda kaldığı yerden devam eder ve varlıklar tek seferde sorulmak yerine değerin kendi temposuna yayılır. Her değere, bir geçişin sürdüğünden daha uzun süre güvenilir; böylece hiçbiri varlığı yeniden sırasına gelmeden dolmaz. Strateji, tur başına çağrılarının o tempoda karşılayabileceğinden fazla varlık izlediği için bir geçiş planlanandan uzun sürdüğünde, güven buna uyacak kadar uzar ve konsol bunu sayılarla birlikte bir kez söyler.
 
 **Tazeleme aralığını siz ayarlamazsınız ve ayarlanacak bir şey de yoktur.** Strateji her değer için kendi temposunu belirler ve çalışırken bunu sürekli günceller.
 
-Platformun her değer hakkında söylediğinden yola çıkar. Katalogdaki her değer, gerçekte ne sıklıkla değiştiği bilgisiyle birlikte gelir; dolayısıyla borsalar arası bir fiyat birkaç saniyelik bir döngüyle başlarken bir makro seri saatlik bir döngüyle başlar - siz ikisini de yazmadan.
+Platformun her değer hakkında söylediğinden yola çıkar. Katalogdaki her değer, gerçekte ne sıklıkla değiştiği bilgisiyle birlikte gelir; dolayısıyla borsalar arası bir fiyat birkaç saniyelik bir döngüyle başlarken bir makro seri saatlik bir döngüyle başlar - siz ikisini de yazmadan. Birlikte yürüyen metrikler, aralarındaki en talepkâr olanın temposunu korur.
 
 Oradan gördüğüne göre uyum sağlar:
 
@@ -500,9 +539,9 @@ Oradan gördüğüne göre uyum sağlar:
 - **Bir yanıt değiştiği anda** aralık başladığı yere geri sıçrar; böylece yeniden canlanan bir değer kademeli olarak değil, hemen yakalanır.
 - **Aralık bandının dışına asla çıkmaz.** İstek kotasının izin verdiğinden hızlı gitmez ve başladığı yerin sınırlı bir katından öteye uzamaz. Bir süre sessiz kaldı diye bir değer saatlerce bayat kalmaya kayamaz.
 
-Bilmeye değer iki sonuç:
+Bilmeye değer üç sonuç:
 
-- **Her platform değerinin kendi istek kotası vardır ve onu okuyan tüm metrikler bunu paylaşır.** Aynı değeri okuyan birkaç metrik tek bir kotadan çeker; dolayısıyla aralıkları o kotanın içine sığacak şekilde birlikte belirlenir. *Aynı şeyi* - aynı değeri ve aynı seçicileri - isteyen metrikler tek bir istektir ve bir kez sayılır. Platform tüm borsaları borsa başına tek bir listede yanıtlıyorsa, o listenin dört farklı borsasına sabitlenmiş metrikler aynı şeyi ister ve tek bir isteğe mal olur; her biri yine kendi borsasının satırını okur. Adres borsayı bir seçici olarak alıyorsa her borsa ayrı bir istektir.
+- **Her platform değerinin kendi istek kotası vardır ve onu okuyan tüm metrikler bunu paylaşır.** Kota havuzunuzundur; bu yüzden havuzun her stratejisi, hangi makinede olursa olsun, ondan çeker. [Platform API sayfası](https://trademire.ai/papi.html) her isteğin güncel hız sınırını listeler. Aynı değeri okuyan birkaç metrik tek bir kotadan çeker; dolayısıyla aralıkları o kotanın içine sığacak şekilde birlikte belirlenir. Havuzun stratejileri birlikte daha fazlasını istediğinde platform reddeder ve metrikler geri çekilir. *Aynı şeyi* - aynı değeri ve aynı seçicileri - isteyen metrikler tek bir istektir ve bir kez sayılır. Platform tüm borsaları borsa başına tek bir listede yanıtlıyorsa, o listenin dört farklı borsasına sabitlenmiş metrikler aynı şeyi ister ve tek bir isteğe mal olur; her biri yine kendi borsasının satırını okur. Adres borsayı bir seçici olarak alıyorsa her borsa ayrı bir istektir.
 - **Zamanlama asla bir söz değildir.** Mantığınız bir değerin belirli bir saniye sayısından daha eski olmamasına bağlıysa bunu varsaymayın. Bunun yerine stratejinin kendi ölçtüğü bir değerle karşılaştırın.
 - **Bir değerin ne kadar taze olduğu ile ne kadar geride olduğu ayrı sorulardır.** Tazeleme, platformun en son ne zaman sorduğunu söyler; cevabın geldiğinde ne kadar eski olduğu hakkında bir şey söylemez. Ücretsiz verilen bir hisse fiyatı çoğunlukla gerçek piyasanın çeyrek saat gerisindedir, yani yeni çekilmiş olabilir ama çoktan değişmiş bir piyasayı anlatır. Bunun geçerli olduğu yerde değerin yanında `sourceDelaySecs` bulunur ve kaç saniye geride olduğunu söyler. Fiyat anlık olduğunda bu alan hiç gönderilmez, yani yokluğu bilinmiyor değil, canlı demektir. Varlık fiyatları canlıdır ve bu alanı taşımaz; gecikmeli bir kaynaktan gelen hisse fiyatları kendi gecikmesini taşır. Mantığınız eski bir fiyatta kenarda durmalıysa varsaymak yerine bu değeri okuyup kontrol edin.
 
@@ -529,10 +568,10 @@ Her iki durumda da metriğin o tur için değeri olmaz, ona dokunan her kontrol 
 
 ## Platform metriklerini başka yerlerde kullanmak
 
-Platform metrikleri bağımlılık zincirinde basit ve türetilmiş metriklerin arasında yer alır:
+Platform metrikleri bağımlılık zincirinde basit ve grafik metriklerin arasında yer alır:
 
 ```
-sabit → basit → platform → türetilmiş → fonksiyonel → zamansal → alternatif → final
+sabit → basit → platform → grafik → türetilmiş → fonksiyonel → zamansal → alternatif → final
 ```
 
 Dolayısıyla sağdaki her şey onları kullanabilir:

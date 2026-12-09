@@ -2,15 +2,16 @@
 
 > Örnekle öğrenmek mi? [Başlangıç Rehberi](../012-getting-started.md), sabit metrik ve basit metrik tanımlayan tam bir profil üzerinden yürütür.
 
-Bu bölüm, profilde kullanılan metrik sistemini açıklar. Metrikler stratejinin gözleri ve kulaklarıdır — her karar bir metrik değerinden başlar. Sekiz tür vardır; **bağımlılık hiyerarşisinde** düzenlenmiştir: her tür solundakileri girdi olarak kullanabilir.
+Bu bölüm, profilde kullanılan metrik sistemini açıklar. Metrikler stratejinin gözleri ve kulaklarıdır — her karar bir metrik değerinden başlar. Dokuz tür vardır; **bağımlılık hiyerarşisinde** düzenlenmiştir: her tür solundakileri girdi olarak kullanabilir.
 
 ```
-sabit → basit → platform → türetilmiş → fonksiyonel → zamansal → alternatif → final
+sabit → basit → platform → grafik → türetilmiş → fonksiyonel → zamansal → alternatif → final
 ```
 
 - **[Sabit Metrikler](010-constant-metrics.md)** — bir kez isimlendirip her yerde tekrar kullandığınız sabit sayılar (ve ISO tarihleri).
 - **[Basit Metrikler](020-simple-metrics.md)** — Rapid Hunter'ın nasıl çekeceğini bildiği önceden tanımlı veri kaynakları: emir defteri alanları, bakiyeleriniz, son alım-satımlar, duvar saati. Yeni basit metrik eklemezsiniz, ancak hangilerinin hesaplanacağını açıp kapatırsınız.
 - **[Platform Metrikleri](025-platform-metrics.md)** — yerel olarak hesaplanmak yerine TradeMire platformundan çekilen değerler: borsalar arası birleşik değerler, derlenmiş varlık verisi, makro seriler. Adı siz seçersiniz ve platform yolunu bir kez yazarsınız.
+- **[Grafik Metrikleri](027-chart-metrics.md)** - bir tüccarın fiyat grafiğine çizdiği göstergeler (hareketli ortalamalar, osilatörler, bantlar, hacim göstergeleri, mum ve grafik formasyonları), düğümde platformun mumlarından hesaplanır. Adı, göstergeyi, mum uzunluğunu ve ayarları siz seçersiniz. [Grafik Göstergeleri Referansı](028-chart-indicators-reference.md) 439 göstergenin tamamını listeler.
 - **[Türetilmiş Metrikler](030-derived-metrics.md)** — parametreleri değiştirilmiş basit metrikler (sıra aralıkları, hedef varlık/market, vb.).
 - **[Fonksiyonel Metrikler](040-functional-metrics.md)** — daha önceki metrikler üzerinde aritmetik ve yerleşik fonksiyonlar. `100 * (a / b) - 100` tarzında ifadeler yazabileceğiniz ilk yerdir.
 - **[Zamansal Metrikler](050-temporal-metrics.md)** — yukarıdakilerden herhangi biri üzerinde hareketli pencere toplamaları (`change`, `high`, `std`, vb.). Turlar arası durum tutan tek türdür.
@@ -19,7 +20,7 @@ sabit → basit → platform → türetilmiş → fonksiyonel → zamansal → a
 
 Platform metrikleri hiçbir yerel ölçümün ulaşamadığı alanları da kapsar: platformun kendi fiyat geçmişi üzerinde hesaplanmış alışılmış **teknik göstergeler**, bir varlık sepetinden oluşturulan **makro endeksler** ve **[havuz direktifleri](025-platform-metrics.md#havuz-direktifleri)** — havuzunuzun merkezî olarak ayarladığı kill switch'ler, kaydırıcılar ve varlık başına tablolar; böylece çalışan bir strateji yeniden yayına alınmadan yönlendirilebilir. Üçü de diğer her platform değeriyle aynı şekilde okunur.
 
-Yanlarında üretilmiş tek bir referans durur: **[Platform Metrikleri Referansı](026-platform-metrics-reference.md)** — `metricsPlatform` içinde adlandırabileceğiniz her platform kategorisinin, alan grubunun ve alanının güncel listesi.
+Yanlarında üretilmiş iki referans durur: **[Platform Metrikleri Referansı](026-platform-metrics-reference.md)** — `metricsPlatform` içinde adlandırabileceğiniz her platform kategorisinin, alan grubunun ve alanının güncel listesi — ve **[Grafik Göstergeleri Referansı](028-chart-indicators-reference.md)** — `metricsChart` içinde adlandırabileceğiniz her gösterge ve ayarları.
 
 ## Bir metriği adlandırmak
 

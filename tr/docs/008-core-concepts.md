@@ -95,13 +95,13 @@ graph TD
 
 Bunları profilinizde bu sırayla tanımlarsınız. Bir durumun `check` ifadesi herhangi bir metriğe referans verebilir; bir aksiyon herhangi bir limiti veya emir dağılımını kullanabilir; bir limit herhangi bir metriği kullanabilir. Kesik oklar, durumların metriklerden veri çektiğini ve aksiyonları tetiklediğini gösterir.
 
-Sekiz farklı türde metrik vardır; her biri solundakilere bağımlı olabilir:
+Dokuz farklı türde metrik vardır; her biri solundakilere bağımlı olabilir:
 
 ```
-sabit → basit → platform → türetilmiş → fonksiyonel → zamansal → alternatif → final
+sabit → basit → platform → grafik → türetilmiş → fonksiyonel → zamansal → alternatif → final
 ```
 
-Her tür solundaki her şeyi kullanabilir. Sabitler sadece adlandırdığınız sayılardır; basit metrikler borsadan taze veri çeker; platform metrikleri borsalar arası birleşik değerler gibi platformun zaten tuttuğu değerleri çeker; türetilmiş metrikler basit metrik parametrelerini değiştirir; fonksiyonel metrikler metrikleri matematikle birleştirir; zamansal metrikler diğer metrikleri hareketli bir zaman penceresi üzerinde takip eder; alternatifler eksik değerler için yedek sağlar; final metrikler her şeyi tek bir ifadeye sıkıştırır.
+Her tür solundaki her şeyi kullanabilir. Sabitler sadece adlandırdığınız sayılardır; basit metrikler borsadan taze veri çeker; platform metrikleri borsalar arası birleşik değerler gibi platformun zaten tuttuğu değerleri çeker; grafik metrikleri grafik göstergelerini (ortalamalar, osilatörler, bantlar, mum formasyonları) düğümde platformun mumlarından hesaplar; türetilmiş metrikler basit metrik parametrelerini değiştirir; fonksiyonel metrikler metrikleri matematikle birleştirir; zamansal metrikler diğer metrikleri hareketli bir zaman penceresi üzerinde takip eder; alternatifler eksik değerler için yedek sağlar; final metrikler her şeyi tek bir ifadeye sıkıştırır.
 
 ## Durum makineleri
 

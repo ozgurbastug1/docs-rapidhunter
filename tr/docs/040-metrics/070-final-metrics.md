@@ -1,5 +1,5 @@
 # Final Metrikler
-Final metrikler, daha önce tanımlanmış sabit, basit, platform, türetilmiş, fonksiyonel, zamansal ve alternatif metrikleri tek bir denklemde birleştirerek yeni bir metrik oluşturmayı sağlar. Örnek bir yapı şu şekildedir:
+Final metrikler, daha önce tanımlanmış sabit, basit, platform, grafik, türetilmiş, fonksiyonel, zamansal ve alternatif metrikleri tek bir denklemde birleştirerek yeni bir metrik oluşturmayı sağlar. Örnek bir yapı şu şekildedir:
 
 ```jsonc
   "metricsFinal": { 

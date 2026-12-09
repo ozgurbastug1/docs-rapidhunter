@@ -1,5 +1,5 @@
 # Temporal Metrics
-Temporal metrics allow users to measure values of simple, platform, derived, and functional metrics in a moving time window, truly enabling users to design highly customized sophisticated indicators for decision making and analysis. An example of structure is given as follows:
+Temporal metrics allow users to measure values of simple, platform, chart, derived, and functional metrics in a moving time window, truly enabling users to design highly customized sophisticated indicators for decision making and analysis. An example of structure is given as follows:
 
 ```jsonc
 "metricsTemporal": {
@@ -33,9 +33,11 @@ Temporal metrics allow users to measure values of simple, platform, derived, and
 },
 ```
 
+> **Temporal or chart?** A temporal metric fills from what the strategy observes while it runs, so it starts empty. A [chart metric](027-chart-metrics.md) is ready from the first round, because the node works it out from the platform's candles.
+
 As mentioned in the example above, there are `10` bins with each of them having `60` seconds of duration, where  `"calculate"` then allows user to define various temporal metrics using this window. In general, users can use the following items in the definitions:
 - Any built-in function or mathematical operation allowed in functional metrics (i.e., `log2`, `max`)
-- Previously defined constant, simple, platform, derived, functional, and temporal metrics
+- Previously defined constant, simple, platform, chart, derived, functional, and temporal metrics
 - **Calculators**: Calculators over whole window (i.e., `high`, `last`, `open`) or partial selection of window bins followed by the calculation. Next sections give details of these calculators.
 - **Selectors**: Selectors allow users to pick the whole window or a set if bins from this moving window according to filters. For instance, single bin  via `bin{...}` or multiple bins via `bins{...}` could be selected followed by `.` sign then the calculator, i.e., `bin{1}.open` selects the oldest bin and calculates its open value. If there is no selector used but just calculator then the calculation is performed over all bins in the whole window.
 - Second degree temporals could be also defined, meaning that a previously defined temporal metric could be tracked/measured in another temporal (see `changeEvolution`), allowing users to track the changes of these temporals thanks to creation of windows with multiple bins. This can allow users to create even further complex indicators.

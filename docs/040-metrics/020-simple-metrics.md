@@ -306,8 +306,25 @@ Simple metrics enable users to gather public and private data from exchange and 
     "month": true,   	  // Current month number (1, 2, .., 12), i.e., 1 is January and 12 is December
     "year": true  		  // Current year (2022, 2023, ...
   },  
+  "scoring": {          // Metric group about where the scanned asset stands by the custom score, only with custom scoring on (see below)
+    "rank": true,       // Rank among the found assets that pass the filters, by the custom score, 1 being the best (no value for a picked asset, one outside the filters or one without a score)
+    "isSelected": true  // 1 while the asset is selected, which for a found asset capped by "dynamic->maxAssets" means it holds a place, otherwise 0
+  },
 },
 ```
+
+## Where an asset stands by the custom score
+The `scoring` group reads where the scanned asset stands among the [found assets](../030-assets-and-budget.md#capping-found-assets) by the [custom score](../090-custom-scoring.md#places-for-found-assets). Both readings need custom scoring: a profile that names either without `scoringCustom.enabled` set to `true` is refused when it loads, with a message saying the reading needs custom scoring.
+
+| Reading | Value |
+| --- | --- |
+| `scoring.rank` | The asset's rank among the found assets that pass the filters, by `scoringCustom.sortBy` in its `sortIn` direction, equal scores going to the higher volume. `1` is the best. No value for a picked asset, or for one outside the filters. An asset whose own score is unknown reads no rank either, so a check on it takes its `onUnknown` branch, while its place still follows `sortUnknownLast`. |
+| `scoring.isSelected` | `1` while the asset is selected, `0` otherwise. For a found asset capped by `dynamic.maxAssets`, it is `1` exactly while the asset holds one of the places. |
+
+- Both are settled at the start of each round, from the scores read in the round before, so they hold still for the rest of the round.
+- The rank is worked out only for a profile that names `scoring.rank`.
+- The rank follows the score alone. An asset holding a balance keeps its place, but its rank still falls when its score does, which is what lets the sell side leave it. The [Momentum Rotation](../015-recipes/080-momentum-rotation.md) recipe sells on both readings.
+- Not to be confused with the [rank ranges](#rank-ranges) below, which count price levels in the order book and in the strategy's own orders.
 
 ## Rank ranges
 The `avg_price`, `sum_quantity` and `sum_total` readings of the depth groups (`depthSideCurrent`, `depthSideCross`, `depthSideBuy`, `depthSideSell`) and of the order groups (`ordersSideCurrent`, `ordersSideCross`, `ordersSideBuy`, `ordersSideSell`) cover a range of price levels, or [ranks](../140-glossary.md#rank). On a depth reading the levels are those of the order book; on an order reading they are the prices of the strategy's own orders.

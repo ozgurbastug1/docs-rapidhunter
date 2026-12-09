@@ -2,6 +2,8 @@
 
 By default, Rapid Hunter scores each asset by how far its actual budget is from its target budget, then scans assets in score order. Custom scoring lets you override that with your own partitioning and within-partition sort by any metric.
 
+> **Custom scoring is experimental.** It is not yet well tested, so use it carefully: run a profile that switches it on in [fake mode](140-glossary.md#fake-mode) first and watch the console closely before trading real funds. If anything looks wrong, please report it. Bug reports are welcome.
+
 Default scoring of each asset is done by checking out the distance between actual budget (including amount held and orders) and target budget, therefore prioritizing some assets than others in a given round when distributing the available resources/budget. This behaviour can be customized via custom scoring structure defined below, in which users can define partitioning/grouping and scoring within group according to metrics defined earlier. This structure is in charge of these customizations.
 
 ```jsonc
@@ -37,6 +39,20 @@ As seen in the structure above, for the assets tagged as "special", we have plac
 - **`partition.pieces` is required while `partition.enabled` is true**, and must be between 2 and 20. One piece is also the unknown piece, so a single piece leaves nothing for the rest of the assets - or for a tag - to sit in.
 - **`partition.intervals` accepts either form.** `"auto"` divides the range evenly; an array of increasing numbers sets the boundaries by hand, and needs `pieces - 2` of them.
 - **A tag entry needs only `piece` and `sortBy`.** `enabled` is on unless you write `false`, `sortIn` is descending, and `sortUnknownLast` places unknowns at the end. Two tags sharing a piece must still agree on all three.
+
+### Places for found assets
+
+When [`dynamic.maxAssets`](030-assets-and-budget.md#capping-found-assets) caps the found assets, custom scoring also decides which of them hold the places, from its second round on, as it does for the scan order:
+
+- **An asset holding a balance or open buys keeps its place**, exactly as without custom scoring.
+- **The free places go to the best scores**, by `sortBy` in its `sortIn` direction, with assets that have no score placed first or last as `sortUnknownLast` says. Equal scores go to the higher volume.
+- **An asset with neither a balance nor open buys no longer keeps a place just because it had one.** It gives the place up as soon as a better-scoring asset is waiting. It has no orders to cancel, so places can follow the ranking every round without orders being cancelled and placed again.
+- **Places follow `sortBy` alone.** Partitions and tag pieces shape the scan order only.
+- **Every found asset that passes the filters is scored each round**, also while it waits for a place with no budget, so its place can follow its score. In the console, the **score** column of a found asset shows the score its place follows.
+
+Two readings tell the profile where an asset stands: `scoring.rank`, its rank among the found assets by the custom score, and `scoring.isSelected`, whether it holds a place. They need custom scoring, and a profile that names them without it is refused when it loads. An asset whose own score is unknown reads no rank, so a check on it takes its `onUnknown` branch, while its place still follows `sortUnknownLast`. The sell side can use them to leave an asset that fell out of the top, freeing its place for a better one. See [Simple Metrics](040-metrics/020-simple-metrics.md#where-an-asset-stands-by-the-custom-score) for the readings and [Momentum Rotation](015-recipes/080-momentum-rotation.md) for a complete profile.
+
+With custom scoring off, places, the scan order and orders work exactly as described in [Capping found assets](030-assets-and-budget.md#capping-found-assets).
 
 > Note: with custom scoring enabled, the first round after a process restart performs measurements only and takes no actions. See [Architecture › Custom scoring](150-architecture.md#custom-scoring) for why.
 

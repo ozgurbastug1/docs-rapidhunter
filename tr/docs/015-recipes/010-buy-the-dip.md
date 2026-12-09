@@ -56,7 +56,7 @@ Eksiksiz profil: [`docs/examples/recipe-buy-the-dip.jsonc`](../examples/recipe-b
 
 **İki durum, iki yol.** Her taramada `checkBuy` zamansal değişimi değerlendirir. Düşüştesek, alım [kapışma aksiyonunu](../140-glossary.md#kapışma-aksiyonu) (`scoopBid`) tetikle. Değilsek, `checkSell`'e geç; o, mevcut en iyi alışı `balance.avgBuyPrice`'ımızla (yani gerçek alım-satım geçmişimizdeki ortalama fiyatla) karşılaştırır. Yeterince yukarıdaysak, satış aksiyonunu tetikle.
 
-**Neden zamansal değişim, en yüksek değeri depolamak yerine.** Rapid Hunter'da turlar arası kullanıcı yazılabilir durum yoktur — ancak zamansal metrikleri vardır; bunlar *turlar arası* durumdur. "Bir saat öncekinin fiyatını hatırla"yı ücretsiz alırız.
+**Neden zamansal değişim, en yüksek değeri depolamak yerine.** Rapid Hunter'da turlar arası kullanıcı yazılabilir durum yoktur — ancak zamansal metrikleri vardır; bunlar *turlar arası* durumdur. "Bir saat öncekinin fiyatını hatırla"yı ücretsiz alırız. Birçok tur boyunca tutulan, stop'lu ve trailing çıkışlı bir pozisyon için bkz. [Trailing Çıkışlı Trend Tutma](060-trend-hold-trailing-exit.md).
 
 **Neden kâr alma için `balance.avgBuyPrice`.** En iyi alışı sabit bir fiyatla değil, gerçek alım temelinizle karşılaştırmak, stratejiyi farklı fiyatlardan birden çok dolumda dayanıklı kılar.
 

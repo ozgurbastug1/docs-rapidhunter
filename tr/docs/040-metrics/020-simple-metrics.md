@@ -306,8 +306,25 @@ Basit metrikler, kullanıcıların borsadan ve diğer kaynaklardan herkese açı
     "month": true,   			  // Şu anki zamanın ayı (1, 2, .., 12), örneğin 1 ise Ocak ve 12 ise Aralıktır
     "year": true  				  // Şu anki zamanın yılı (2022, 2023, ...
   },  
+  "scoring": {          // Taranan varlığın özel skora göre nerede durduğuyla ilgili metrik grubu, yalnızca özel skorlama açıkken (aşağıya bakın)
+    "rank": true,       // Filtrelerden geçen bulunan varlıklar arasında özel skora göre sıra, 1 en iyisi (seçilmiş bir varlık, filtre dışındaki bir varlık ya da skoru olmayan bir varlık için değer yok)
+    "isSelected": true  // Varlık seçiliyken 1, aksi halde 0. "dynamic->maxAssets" ile sınırlanan bulunan bir varlık için seçili olmak, bir yeri olması demektir
+  },
 },
 ```
+
+## Bir varlığın özel skora göre nerede durduğu
+`scoring` grubu, taranan varlığın [bulunan varlıklar](../030-assets-and-budget.md#bulunan-varlıkları-sınırlamak) arasında [özel skora](../090-custom-scoring.md#bulunan-varlıklar-için-yerler) göre nerede durduğunu okur. İki okuma da özel skorlama gerektirir: `scoringCustom.enabled` değeri `true` olmadan ikisinden birini kullanan bir profil, okumanın özel skorlama gerektirdiğini söyleyen bir mesajla, yüklenirken reddedilir.
+
+| Okuma | Değer |
+| --- | --- |
+| `scoring.rank` | Varlığın, filtrelerden geçen bulunan varlıklar arasındaki sırası; `scoringCustom.sortBy` değerine, `sortIn` yönünde göre belirlenir ve eşit skorlarda hacmi yüksek olan öne geçer. `1` en iyisidir. Seçilmiş bir varlık ya da filtre dışındaki bir varlık için değer yoktur. Kendi skoru bilinmeyen bir varlık da sıra okumaz; bu yüzden onun üzerindeki bir denetim `onUnknown` dalına gider, yeri ise yine `sortUnknownLast` ile belirlenir. |
+| `scoring.isSelected` | Varlık seçiliyken `1`, aksi halde `0`. `dynamic.maxAssets` ile sınırlanan bulunan bir varlık için, varlık yerlerden birini tuttuğu sürece tam olarak `1`'dir. |
+
+- İkisi de her turun başında, bir önceki turda okunan skorlardan belirlenir; bu yüzden turun geri kalanında sabit kalırlar.
+- Sıra yalnızca `scoring.rank` kullanan bir profil için hesaplanır.
+- Sıra yalnızca skoru izler. Bakiyesi olan bir varlık yerini korur, ama skoru düştüğünde sırası da düşer; satış yönünün ondan çıkabilmesini sağlayan budur. [Momentum Rotasyonu](../015-recipes/080-momentum-rotation.md) tarifi her iki okumaya göre satar.
+- Aşağıdaki, emir defterindeki ve stratejinin kendi emirlerindeki fiyat seviyelerini sayan [sıra aralıkları](#sıra-aralıkları) ile karıştırılmamalıdır.
 
 ## Sıra aralıkları
 Derinlik gruplarının (`depthSideCurrent`, `depthSideCross`, `depthSideBuy`, `depthSideSell`) ve emir gruplarının (`ordersSideCurrent`, `ordersSideCross`, `ordersSideBuy`, `ordersSideSell`) `avg_price`, `sum_quantity` ve `sum_total` okumaları bir fiyat seviyeleri aralığını, yani [sıraları](../140-glossary.md#sıra) kapsar. Bir derinlik okumasında seviyeler emir defterininkilerdir; bir emir okumasında ise stratejinin kendi emirlerinin fiyatlarıdır.

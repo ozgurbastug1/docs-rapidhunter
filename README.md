@@ -16,17 +16,22 @@ TradeMire Rapid Hunter is a high-speed strategy allowing users to compete in a f
    3. [DCA with Budget Scaling](docs/015-recipes/030-dca-with-budget-scaling.md)
    4. [Risk-Managed Grid](docs/015-recipes/040-risk-managed-grid.md)
    5. [Cross-Exchange Dislocation](docs/015-recipes/050-cross-exchange-dislocation.md)
+   6. [Trend Hold with a Trailing Exit](docs/015-recipes/060-trend-hold-trailing-exit.md)
+   7. [Favorite Assets from the Pool](docs/015-recipes/070-favorite-assets.md)
+   8. [Momentum Rotation](docs/015-recipes/080-momentum-rotation.md)
+   9. [Chart Indicator Signal](docs/015-recipes/090-chart-indicator-signal.md)
 6. [Portfolio Asset and Buy/Sell Activation](docs/020-portfolio-and-activation.md)
 7. [Assets and Budget](docs/030-assets-and-budget.md)
 8. [Metrics](docs/040-metrics/README.md)
    1. [Constant Metrics](docs/040-metrics/010-constant-metrics.md)
    2. [Simple Metrics](docs/040-metrics/020-simple-metrics.md)
    3. [Platform Metrics](docs/040-metrics/025-platform-metrics.md)
-   4. [Derived Metrics](docs/040-metrics/030-derived-metrics.md)
-   5. [Functional Metrics](docs/040-metrics/040-functional-metrics.md)
-   6. [Temporal Metrics](docs/040-metrics/050-temporal-metrics.md)
-   7. [Alternative Metrics](docs/040-metrics/060-alternative-metrics.md)
-   8. [Final Metrics](docs/040-metrics/070-final-metrics.md)
+   4. [Chart Metrics](docs/040-metrics/027-chart-metrics.md)
+   5. [Derived Metrics](docs/040-metrics/030-derived-metrics.md)
+   6. [Functional Metrics](docs/040-metrics/040-functional-metrics.md)
+   7. [Temporal Metrics](docs/040-metrics/050-temporal-metrics.md)
+   8. [Alternative Metrics](docs/040-metrics/060-alternative-metrics.md)
+   9. [Final Metrics](docs/040-metrics/070-final-metrics.md)
 9. [Limits](docs/050-limits.md)
 10. [Order Distributions](docs/060-order-distributions.md)
 11. [Actions](docs/070-actions.md)
@@ -52,6 +57,10 @@ Each runnable profile sits under [`docs/examples/`](docs/examples/):
 - [`recipe-dca-with-budget-scaling.jsonc`](docs/examples/recipe-dca-with-budget-scaling.jsonc) — see [DCA with Budget Scaling](docs/015-recipes/030-dca-with-budget-scaling.md).
 - [`recipe-risk-managed-grid.jsonc`](docs/examples/recipe-risk-managed-grid.jsonc) — see [Risk-Managed Grid](docs/015-recipes/040-risk-managed-grid.md).
 - [`recipe-cross-exchange-dislocation.jsonc`](docs/examples/recipe-cross-exchange-dislocation.jsonc) - see [Cross-Exchange Dislocation](docs/015-recipes/050-cross-exchange-dislocation.md).
+- [`recipe-trend-hold-trailing-exit.jsonc`](docs/examples/recipe-trend-hold-trailing-exit.jsonc) - see [Trend Hold with a Trailing Exit](docs/015-recipes/060-trend-hold-trailing-exit.md).
+- [`recipe-favorite-assets.jsonc`](docs/examples/recipe-favorite-assets.jsonc) - see [Favorite Assets from the Pool](docs/015-recipes/070-favorite-assets.md).
+- [`recipe-momentum-rotation.jsonc`](docs/examples/recipe-momentum-rotation.jsonc) - see [Momentum Rotation](docs/015-recipes/080-momentum-rotation.md).
+- [`recipe-chart-indicator-signal.jsonc`](docs/examples/recipe-chart-indicator-signal.jsonc) - see [Chart Indicator Signal](docs/015-recipes/090-chart-indicator-signal.md).
 
 ## Part II — Beyond Spot (advanced)
 

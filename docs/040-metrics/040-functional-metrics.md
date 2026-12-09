@@ -1,5 +1,5 @@
 # Functional Metrics
-Functional metrics allow users to define sophisticated equations given built-in functions and metrics defined earlier (namely constant, simple, platform, derived). An example structure is given as follows:
+Functional metrics allow users to define sophisticated equations given built-in functions and metrics defined earlier (namely constant, simple, platform, chart, derived). An example structure is given as follows:
 
 ```jsonc
   "metricsFunctional": { 

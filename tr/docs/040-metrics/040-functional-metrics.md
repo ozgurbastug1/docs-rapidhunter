@@ -1,5 +1,5 @@
 # Fonksiyonel Metrikler
-Fonksiyonel metrikler, yerleşik fonksiyonlar ve daha önce tanımlanmış metrikler (yani sabit, basit, platform, türetilmiş) kullanılarak karmaşık denklemler tanımlanmasını sağlar. Örnek bir yapı şu şekildedir:
+Fonksiyonel metrikler, yerleşik fonksiyonlar ve daha önce tanımlanmış metrikler (yani sabit, basit, platform, grafik, türetilmiş) kullanılarak karmaşık denklemler tanımlanmasını sağlar. Örnek bir yapı şu şekildedir:
 
 ```jsonc
   "metricsFunctional": { 

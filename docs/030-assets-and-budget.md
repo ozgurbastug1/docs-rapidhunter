@@ -87,6 +87,8 @@ With a budget per asset, discovery that finds forty assets can put forty budgets
 
 - A positive integer is the cap. `"+"`, or leaving the key out, means no cap.
 - A found asset that holds a balance or has open buy orders keeps its place first, then an asset that already had a place keeps it while it passes the filters. Free places go to the assets with the highest volume. Places do not move as volumes shift, so orders are not cancelled and placed again.
+- With [custom scoring](090-custom-scoring.md#places-for-found-assets) on, free places follow the custom score instead of volume, from its second round on, in the score's own direction and with its own rule for assets that have no score. An asset with a balance or open buys still keeps its place, but one with neither no longer keeps a place just because it had one: a better-scoring asset takes it. Such an asset has no orders to cancel, so places can follow the ranking every round. With custom scoring off, nothing here changes.
+- Two readings tell a profile where an asset stands: `scoring.rank`, its rank among the found assets by the custom score, and `scoring.isSelected`, whether it holds a place. They need custom scoring. The sell side can use them to leave an asset that fell out of the top, as the [Momentum Rotation](015-recipes/080-momentum-rotation.md) recipe does. See [Simple Metrics](040-metrics/020-simple-metrics.md#where-an-asset-stands-by-the-custom-score).
 - An asset beyond the cap gets no buy, but a balance it already holds is still sold.
 - Picked assets (`fixed.enabled` with a list) never take a place and are never capped.
 - On the tuning page, the plan's asset limit sets this cap for a strategy that finds its assets.
