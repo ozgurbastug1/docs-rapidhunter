@@ -6,7 +6,7 @@ Every row is a value you can declare as a platform metric. The metric path in th
 
 The author supplies column is what your declaration has to state for that value. It lists only the choices you alone can make - the asset or pair being scanned is filled in from the round, and paging and ordering are chosen for you, so neither is ever written by hand. A venue may be pinned only where the column says yes, which is where the value is published per exchange, or where it is published both combined and exchange by exchange. Where the exchange is a required selector, pinning a venue is how you supply it, so the exchange key does not need to be written twice.
 
-The rate limit column shows the calls a minute the platform allowed for each value when this page was generated. Limits change, so the [Platform API page](https://trademire.ai/papi.html) has the current values.
+The rate limit column shows the calls a minute the platform allowed for each value when this page was generated. Limits change, so the [Platform API page](https://trademire.ai/papi) has the current values.
 
 ## Projection operators by type
 
@@ -262,11 +262,11 @@ Help path: `/markets/help`
 | `markets.marketProfile.openApiTrading` | `market-profile[":pair"]` | `openApiTrading` | `boolean` | - | none needed | - | - | 30 / min | single |
 | `markets.marketProfile.hasMarginTrading` | `market-profile[":pair"]` | `hasMarginTrading` | `boolean` | - | none needed | - | - | 30 / min | single |
 | `markets.marketProfile.tags` | `market-profile[":pair"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains, has | - | - | 30 / min | single |
-| `markets.marketOhlc.pair` | `market-ohlc[":pair"]` | `pair` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | single |
-| `markets.marketOhlc.field` | `market-ohlc[":pair"]` | `field` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | single |
-| `markets.marketOhlc.interval` | `market-ohlc[":pair"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | single |
-| `markets.marketOhlc.series` | `market-ohlc[":pair"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | single |
-| `markets.marketOhlc.summary` | `market-ohlc[":pair"]` | `summary` | `object` | - | has, or path, then any operator of the projected type | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | single |
+| `markets.marketOhlc.pair` | `market-ohlc[":pair"]` | `pair` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | list, single |
+| `markets.marketOhlc.field` | `market-ohlc[":pair"]` | `field` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | list, single |
+| `markets.marketOhlc.interval` | `market-ohlc[":pair"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | list, single |
+| `markets.marketOhlc.series` | `market-ohlc[":pair"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | list, single |
+| `markets.marketOhlc.summary` | `market-ohlc[":pair"]` | `summary` | `object` | - | has, or path, then any operator of the projected type | `field`, `interval`, `tOldest`, `tNewest` (optional) | - | 30 / min | list, single |
 | `markets.marketIndicators.pair` | `market-indicators[":pair"]` | `pair` | `string` | - | equals, oneOf, length, toNumber | `interval`, `indicatorKey` (optional) | - | 30, 60 / min | single |
 | `markets.marketIndicators.interval` | `market-indicators[":pair"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `interval`, `indicatorKey` (optional) | - | 30, 60 / min | single |
 | `markets.marketIndicators.tComputed` | `market-indicators[":pair"]` | `tComputed` | `number` | - | none needed | `interval`, `indicatorKey` (optional) | - | 30, 60 / min | single |

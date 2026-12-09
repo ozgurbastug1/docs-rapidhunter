@@ -172,7 +172,7 @@ Tek bir boyutta varlık gruplaması. Profiller, dinamik varlık evrenini filtrel
 
 ## Platform API
 
-TradeMire platformunun kendi kimlik doğrulamalı veri arayüzü (platform uygulama programlama arayüzünün kısaltması). [Platform metriklerinin](#platform-metriği) okuduğu yerdir; kategori ve alan listesini kendisi yayımlar, böylece bir strateji her zaman güncel olanı görür ve her çağıranın kaç istek yapabileceğini ölçer. Bir profilden onu kendiniz çağırmaz ve onun için kimlik bilgisi yapılandırmazsınız. Profilin dışında, kendi betikleriniz onu bir Platform API anahtarıyla çağırabilir, örneğin [bir havuz direktifini ayarlamak](040-metrics/025-platform-metrics.md#havuz-direktifleri) için. Her isteği TradeMire web sitesinin [Platform API sayfası](https://trademire.ai/papi.html) anlatır.
+TradeMire platformunun kendi kimlik doğrulamalı veri arayüzü (platform uygulama programlama arayüzünün kısaltması). [Platform metriklerinin](#platform-metriği) okuduğu yerdir; kategori ve alan listesini kendisi yayımlar, böylece bir strateji her zaman güncel olanı görür ve her çağıranın kaç istek yapabileceğini ölçer. Bir profilden onu kendiniz çağırmaz ve onun için kimlik bilgisi yapılandırmazsınız. Profilin dışında, kendi betikleriniz onu bir Platform API anahtarıyla çağırabilir, örneğin [bir havuz direktifini ayarlamak](040-metrics/025-platform-metrics.md#havuz-direktifleri) için. Her isteği TradeMire web sitesinin [Platform API sayfası](https://trademire.ai/papi) anlatır.
 
 ## Platform metriği
 

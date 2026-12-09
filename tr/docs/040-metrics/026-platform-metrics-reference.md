@@ -6,7 +6,7 @@ Her satır, platform metriği olarak tanımlayabileceğiniz bir değerdir. İlk 
 
 Yazarın vereceği sütunu, o değer için tanımınızın belirtmesi gerekenlerdir. Yalnızca sizden başka kimsenin yapamayacağı seçimleri listeler - taranan varlık ya da çift turdan doldurulur, sayfalama ve sıralama da sizin yerinize seçilir; dolayısıyla hiçbiri elle yazılmaz. Borsa yalnızca sütunun evet dediği yerde sabitlenebilir; bu da değerin borsa başına yayımlandığı ya da hem birleşik hem borsa borsa yayımlandığı yerdir. Borsanın zorunlu bir seçici olduğu yerde borsayı sabitlemek onu vermenin yoludur; dolayısıyla borsa anahtarını iki kez yazmaya gerek kalmaz.
 
-Hız sınırı sütunu, bu sayfa üretildiğinde platformun her değer için izin verdiği dakika başına çağrıları gösterir. Sınırlar değişir; güncel değerler için [Platform API sayfasına](https://trademire.ai/papi.html) bakın.
+Hız sınırı sütunu, bu sayfa üretildiğinde platformun her değer için izin verdiği dakika başına çağrıları gösterir. Sınırlar değişir; güncel değerler için [Platform API sayfasına](https://trademire.ai/papi) bakın.
 
 ## Türe göre indirgeme operatörleri
 
@@ -262,11 +262,11 @@ Yardım yolu: `/markets/help`
 | `markets.marketProfile.openApiTrading` | `market-profile[":pair"]` | `openApiTrading` | `boolean` | - | gerekmez | - | - | 30 / dk | tekil |
 | `markets.marketProfile.hasMarginTrading` | `market-profile[":pair"]` | `hasMarginTrading` | `boolean` | - | gerekmez | - | - | 30 / dk | tekil |
 | `markets.marketProfile.tags` | `market-profile[":pair"]` | `tags` | `array` | `string` | count, sum, avg, min, max, at, contains, has | - | - | 30 / dk | tekil |
-| `markets.marketOhlc.pair` | `market-ohlc[":pair"]` | `pair` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `markets.marketOhlc.field` | `market-ohlc[":pair"]` | `field` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `markets.marketOhlc.interval` | `market-ohlc[":pair"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `markets.marketOhlc.series` | `market-ohlc[":pair"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
-| `markets.marketOhlc.summary` | `market-ohlc[":pair"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | tekil |
+| `markets.marketOhlc.pair` | `market-ohlc[":pair"]` | `pair` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | liste, tekil |
+| `markets.marketOhlc.field` | `market-ohlc[":pair"]` | `field` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | liste, tekil |
+| `markets.marketOhlc.interval` | `market-ohlc[":pair"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | liste, tekil |
+| `markets.marketOhlc.series` | `market-ohlc[":pair"]` | `series` | `array` | `object` | count, sum, avg, min, max, at, contains, has | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | liste, tekil |
+| `markets.marketOhlc.summary` | `market-ohlc[":pair"]` | `summary` | `object` | - | has ya da önce path, sonra dönüşen türün operatörlerinden biri | `field`, `interval`, `tOldest`, `tNewest` (isteğe bağlı) | - | 30 / dk | liste, tekil |
 | `markets.marketIndicators.pair` | `market-indicators[":pair"]` | `pair` | `string` | - | equals, oneOf, length, toNumber | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |
 | `markets.marketIndicators.interval` | `market-indicators[":pair"]` | `interval` | `string` | - | equals, oneOf, length, toNumber | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |
 | `markets.marketIndicators.tComputed` | `market-indicators[":pair"]` | `tComputed` | `number` | - | gerekmez | `interval`, `indicatorKey` (isteğe bağlı) | - | 30, 60 / dk | tekil |

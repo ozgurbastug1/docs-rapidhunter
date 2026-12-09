@@ -156,7 +156,7 @@ A grouping of assets by a single dimension. Profiles can cascade partitions by p
 
 ## Platform API
 
-The TradeMire platform's own credentialed data interface (short for platform application programming interface). It is what [platform metrics](#platform-metric) read from, it publishes its own list of categories and fields so a strategy always sees the current one, and it meters how many requests each caller may make. You never call it yourself from a profile and you never configure credentials for it. Outside a profile, your own scripts may call it with a Platform API key, for example to [set a pool directive](040-metrics/025-platform-metrics.md#pool-directives); the [Platform API page](https://trademire.ai/papi.html) of the TradeMire website describes every request.
+The TradeMire platform's own credentialed data interface (short for platform application programming interface). It is what [platform metrics](#platform-metric) read from, it publishes its own list of categories and fields so a strategy always sees the current one, and it meters how many requests each caller may make. You never call it yourself from a profile and you never configure credentials for it. Outside a profile, your own scripts may call it with a Platform API key, for example to [set a pool directive](040-metrics/025-platform-metrics.md#pool-directives); the [Platform API page](https://trademire.ai/papi) of the TradeMire website describes every request.
 
 ## Platform metric
 
