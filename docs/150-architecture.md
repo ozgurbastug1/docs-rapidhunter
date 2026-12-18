@@ -33,6 +33,19 @@ Two properties matter:
 - **Assets are evaluated sequentially within a round**, not in parallel. Score order is global; the highest-scored asset is touched first.
 - **Sell side is evaluated before buy side for each asset.** This is not a global pass (we do not do *all* sell sides first, then *all* buy sides). It is interleaved per-asset.
 
+### Where does a rotation get its cash?
+
+A rotation sells one asset and buys another, so the order of a round matters for its cash. Assets are taken one by one in score order, the sell side first and then the buy side of each. A buy is capped by what is free at that moment: the smaller of its `budget.buyTarget` and the free balance plus the asset's own open buys. A replacement bought before the exit has filled therefore goes in smaller at first, and the rest follows in a later round once the cash is back, as long as its buy rule still holds. Even a pass that ran every sell first would free the cash only after a sell has filled and the balance has been read again.
+
+Two buy checks make a replacement wait for the whole amount:
+
+- `vaultPortfolio.available >= budget.buyTarget` buys only when the whole target budget of that buy is free.
+- `vaultOrders.nrOfSells == 0` buys only when no sell order is still working. Use it in a strategy that keeps no resting sell orders, as an exit that fills at once, and not in one that keeps sell orders open for long.
+
+Both need their readings declared in `metricsSimple`: `vaultPortfolio.available`, `budget.buyTarget` and `vaultOrders.nrOfSells`.
+
+Set `"duplex": false` as well, on `dynamic` or `fixed`. Then an asset that is already held is not bought more in the same pass, and the cash the exits free goes to the new assets instead. The [FAQ](145-faq.md#where-does-a-rotation-get-its-cash) has the short version.
+
 ## Metric computation lifecycle
 
 Metrics are evaluated lazily by default. The state machine asks for `marketSummary.bestBid` only when an expression that references it is reached. If the same metric is referenced by three different `check` expressions during the same scan of the same asset, it is fetched once and cached for that scan.

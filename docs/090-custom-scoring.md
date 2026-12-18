@@ -52,6 +52,10 @@ When [`dynamic.maxAssets`](030-assets-and-budget.md#capping-found-assets) caps t
 
 Two readings tell the profile where an asset stands: `scoring.rank`, its rank among the found assets by the custom score, and `scoring.isSelected`, whether it holds a place. They need custom scoring, and a profile that names them without it is refused when it loads. An asset whose own score is unknown reads no rank, so a check on it takes its `onUnknown` branch, while its place still follows `sortUnknownLast`. The sell side can use them to leave an asset that fell out of the top, freeing its place for a better one. See [Simple Metrics](040-metrics/020-simple-metrics.md#where-an-asset-stands-by-the-custom-score) for the readings and [Momentum Rotation](015-recipes/080-momentum-rotation.md) for a complete profile.
 
+### A shortlist before the score
+
+Places follow one score, so there is no built-in second stage that keeps the top few assets by one metric and then ranks only those by another. Two designs build it today, in [Two-Stage Ranking](015-recipes/110-two-stage-ranking.md): an exact one that folds a shortlist kept in a small Map directive into the score, and a fully native one that ranks by liquidity and lets the states choose among the places. A built-in shortlist step is planned. No date is set.
+
 With custom scoring off, places, the scan order and orders work exactly as described in [Capping found assets](030-assets-and-budget.md#capping-found-assets).
 
 > Note: with custom scoring enabled, the first round after a process restart performs measurements only and takes no actions. See [Architecture › Custom scoring](150-architecture.md#custom-scoring) for why.

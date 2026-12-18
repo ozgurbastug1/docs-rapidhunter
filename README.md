@@ -20,6 +20,8 @@ TradeMire Rapid Hunter is a high-speed strategy allowing users to compete in a f
    7. [Favorite Assets from the Pool](docs/015-recipes/070-favorite-assets.md)
    8. [Momentum Rotation](docs/015-recipes/080-momentum-rotation.md)
    9. [Chart Indicator Signal](docs/015-recipes/090-chart-indicator-signal.md)
+   10. [Gaussian Channel](docs/015-recipes/100-gaussian-channel.md)
+   11. [Two-Stage Ranking](docs/015-recipes/110-two-stage-ranking.md)
 6. [Portfolio Asset and Buy/Sell Activation](docs/020-portfolio-and-activation.md)
 7. [Assets and Budget](docs/030-assets-and-budget.md)
 8. [Metrics](docs/040-metrics/README.md)

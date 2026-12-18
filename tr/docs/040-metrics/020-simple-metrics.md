@@ -346,6 +346,14 @@ Derinlik gruplarının (`depthSideCurrent`, `depthSideCross`, `depthSideBuy`, `d
 
 En kötü seviye, mekânın döndürdüğü son seviyedir: borsalar derin bir defterin çoğu zaman yalnızca bir kısmını gönderir; bunu `rankMax` gösterir.
 
+## Emri olmayan emir okumaları
+Emir grupları (`ordersSideCurrent`, `ordersSideCross`, `ordersSideBuy`, `ordersSideSell`) stratejinin kendi açık emirlerini okur. Stratejinin hiç emri olmayan bir markette:
+
+- `nrOfOrders`, `nrOfGroups`, `sum_quantity` ve `sum_total`, strateji açık emirlerini bildiği sürece `0` okur. Onları baştan bilir, çünkü vault'un kendi okumasından alır, ve onları okuyan her başarılı okumadan sonra da bilir.
+- Emirlerin okunması başarısız olduktan sonra, aynı dördü emirlerin okunması yeniden başarılı olana kadar **bilinmeyen** okur. Böylece bunlara dayanan bir kontrol, okuyamadığı emirleri emir yok sayıp işlem yapmak yerine `onUnknown` dalını izler. Bir marketin başarısız okuması yalnızca o marketi bilinmeyen bırakır.
+- En iyi, en kötü, ortalama, en yeni ve en eski okumalar (`best_price`, `worst_rank`, `avg_price`, `newest_durationHours` ve benzerleri) emir yokken bilinmeyen kalır, çünkü ölçülecek bir şey yoktur.
+- [Sahte mod](../140-glossary.md#sahte-mod-fake-mode) açıkken emirler her zaman bilinir, çünkü sanal defter stratejinin kendisine aittir.
+
 ## Başka bir vault'tan okumak
 Her basit metrik, stratejinin varsayılan vault'undan okur. Birini profilin başka bir vault'undan okumak için alana, onu `targetVault` ile ya da `route` içindeki `vault` ile sabitleyen bir nesne verin. İkisi aynı sabitlemedir ve [`vaults` bloğundan](../200-beyond-spot/010-vaults-and-account-types.md#vaultları-tanımlama--vaults-bloğu) bir vault alias'ı alır:
 

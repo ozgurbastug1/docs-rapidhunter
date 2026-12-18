@@ -56,6 +56,7 @@ The first three declarations point at one and the same platform field, and still
 | `use` | yes | The platform path, written as `"<category>.<fieldGroup>.<field>"`. Looked up in the platform's own catalog when the profile loads. |
 | `override` | for some paths | Pins the choices only you can make: the `venue`, plus any selector the value needs of its own (such as `country`). See [Who supplies what](#who-supplies-what). |
 | `project` | only for text, lists and grouped values | Reduces a non-numeric field to a single number. See [Projections](#projections) below. |
+| `read` | no | What the metric gives: `"value"`, the value itself, when left out, or `"age"`, how many seconds ago the platform answered it. See [How old a value is](#how-old-a-value-is). |
 
 ### Reading the path
 
@@ -516,13 +517,21 @@ The **Favorite Assets** template on the pool's directives page creates such a ta
 - **A table's `text` is a summary, not the value.** For a Map, `text` is the first few entries and a count of the rest, truncated. It is there so a listing can show something. Never project off it - use `entries` with a `path`.
 - **A fixed path reads one entry for every asset.** `{ "path": "BTC" }` names one entry when the profile loads, and every asset of the round reads that same entry. To read whichever asset the round is scanning, write `{asset}` instead, as shown above.
 
-`updatedOn` is published beside the value, so a strategy can refuse to act on a directive nobody has touched in a long while. Reading a directive costs the pool's own allowance and is refreshed on the same terms as everything else on this page.
+`updatedOn` is published beside the value, so a strategy can refuse to act on a directive nobody has touched in a long while. It is when the value last changed, in milliseconds, while `now.totalSecs` counts seconds, so divide it by 1000 before comparing the two: with `signalChangedOn` reading `pools.directiveValue.updatedOn`, the functional metric `now.totalSecs - signalChangedOn / 1000` is the seconds since the last change. Writing the same value again does not move it. A script that has to show it is still running therefore writes something that differs each time, such as the current Unix seconds into a Number directive of its own, which a check then compares with `now.totalSecs`. The [age of a reading](#how-old-a-value-is) answers another question: how long ago the platform answered, whether or not anybody still writes.
+
+Reading a directive costs the pool's own allowance and is refreshed on the same terms as everything else on this page, and also at once when it changes.
+
+### When a directive changes
+
+When a directive is written - on the pool's page, through the Platform API or by an external agent - the platform tells each machine running the pool's strategies over the connection it already keeps. Every `pools` reading of those strategies, values, definitions and change history alike, is then asked again in the strategy's next round rather than at its own pace, and that ask takes nothing the machine remembered from before the change.
+
+The regular refresh carries on as before, so a word lost on the way only means the change is read at the directive's own pace. A reading paused because the pool's allowance was spent still waits that pause out first.
 
 ## Freshness and cost
 
 Platform metrics are not read fresh from the platform every time an expression mentions them. That would be far too many requests. Instead:
 
-- **Values are refreshed on a schedule.** Each value is refreshed on its own clock: a refresh is due once its interval has passed, however quickly the rounds follow each other. Between refreshes, every read in every state check returns the value from the last refresh, at no cost and with no waiting. This is why a state check never stalls on a platform metric.
+- **Values are refreshed on a schedule.** Each value is refreshed on its own clock: a refresh is due once its interval has passed, however quickly the rounds follow each other. Between refreshes, every read in every state check returns the value from the last refresh, at no cost and with no waiting. This is why a state check never stalls on a platform metric. Your pool's directives are also read again the moment one is changed (see [When a directive changes](#when-a-directive-changes)).
 - **Metrics that ask the same question walk together.** Metrics on the same field group with the same pinned selectors ask the platform the same question, whatever field each one takes from the answer and however it reduces it. When they follow the scanned asset, they walk the assets the strategy tracks together, each pass asking every asset once, and each metric takes its own value from that one answer: 19 such metrics over the same 19 assets cost 19 calls a pass, rather than a walk of 19 calls each.
 - **Identical questions are asked once.** If two strategies on the same machine both want the aggregate last price of `BTC`, that is one request, and both read the result. Public data is shared this way across every strategy on the machine, so the more strategies you run, the cheaper each one gets. A strategy asks the platform only a limited number of times per round, so that a round never waits on hundreds of calls. An answer already on the machine costs nothing against that number, whether another metric or another strategy asked for it moments before or is asking for it right now.
 - **A list reading asks for exactly the tracked items.** Some values are read from a list, where one call answers for many items at once, such as the market list or a venue's asset tickers. Where the list can be asked for names, the strategy asks for exactly its tracked items, up to 100 names a call, so 19 assets are one call per refresh and 250 are three. Where a value can also be read one item at a time, the strategy takes the list when that costs fewer calls. You do not choose; it is decided when the profile loads and revisited when your asset list changes materially.
@@ -542,8 +551,33 @@ From there it adapts to what it sees:
 Three consequences worth knowing:
 
 - **Each platform value has its own request allowance, shared by every metric that reads it.** The allowance is your pool's, so every strategy of the pool draws on it, on any machine. The [Platform API page](https://trademire.ai/papi) lists each request's current rate limit. Several metrics reading the same value draw on one allowance, so their intervals are set together to fit inside it; when the pool's strategies together ask for more, the platform refuses and the metrics back off. Metrics asking for the *same thing* - the same value and the same selectors - are one request and are counted once. Where the platform answers every venue in one per-exchange listing, metrics pinned to four different venues of it ask the same thing and cost one request, each still reading its own venue's row; where the address takes the venue as a selector, each venue is a request of its own.
-- **Timing is never a promise.** If your logic depends on a value being no older than some number of seconds, do not assume it. Compare against a value the strategy measures itself instead.
+- **Timing is never a promise, but it can be checked.** If your logic depends on a value being no older than some number of seconds, do not assume it. Read its age (see [How old a value is](#how-old-a-value-is)) and check that, or compare against a value the strategy measures itself.
 - **How fresh a value is and how far behind it is are different questions.** Refreshing tells you when the platform last asked. It says nothing about how old the answer was when it arrived. A share price given away for free is commonly a quarter of an hour behind the real market, so it can be freshly fetched and still describe a market that has moved on. Where that applies, the value carries `sourceDelaySecs` beside it, saying how many seconds behind it is. The field is absent when the price is of this moment, so its absence means live rather than unknown. Asset prices are live and carry nothing; share prices from a delayed feed carry their delay. If your logic should stand aside on an old price, read that value and check it rather than assuming.
+
+## How old a value is
+
+A metric can give the age of a value instead of the value: how many seconds ago the platform answered it. Declare it beside the value, with the same `use` and `override`, and add `"read": "age"`:
+
+```jsonc
+"metricsPlatform": {
+  "tradingEnabled": {
+    "use": "pools.directiveValue.number",
+    "override": { "directiveKey": "trading_on" }
+  },
+  "tradingEnabledAge": {                             // How many seconds ago the directive above was answered
+    "use": "pools.directiveValue.number",
+    "override": { "directiveKey": "trading_on" },
+    "read": "age"
+  }
+}
+```
+
+A check can then ask for a recent answer before it acts, such as `tradingEnabled == 1 && tradingEnabledAge < 60`.
+
+- **It costs nothing extra.** The age asks the platform the same question as the value, so the two walk together and one call answers both.
+- **It grows with the pace.** It counts, with decimals, from when the answer reached the machine, and keeps growing until the next one. While a value keeps changing it is asked at its own pace, so a value refreshed every 5 seconds reads between 0 and about 5. While it stays the same, its pace stretches up to eight times, so the same value can read up to about 40. Choose the limit of a check with that in mind.
+- **No value, no age.** Whenever the value has none, because it has not arrived, the platform has nothing for this item, or it went stale, its age has none either, and a check on it takes its `onUnknown` branch.
+- **Left out, `read` is `"value"`.** Any other word is a load error.
 
 ## A name the platform does not publish is refused
 
@@ -557,12 +591,13 @@ The practical consequence: **after the platform retires or renames a field, a pr
 
 ## When there is no value
 
-Even with every name correct, a platform metric can still have no value **for a given round**, and that is normal rather than a fault. Two ways it happens:
+Even with every name correct, a platform metric can still have no value **for a given round**, and that is normal rather than a fault. Three ways it happens:
 
 1. **The value has not arrived yet.** The first rounds after a start, before the first refresh completes.
 2. **The platform has no reading for this item.** A thinly listed asset with no aggregate, a macro series with a gap, a field that does not apply to this asset. Note that this is about the *item*, not the metric: the reading exists, this asset just has nothing under it, and no amount of editing the profile changes that.
+3. **The value went stale.** When no new answer arrives, because the platform is slow or the allowance is spent, the last value stands in for three of the value's paces, and at least 30 seconds, then the metric has no value until an answer comes, and the console says the reading went stale. A value refreshed every 5 seconds stands in for 30 seconds, one refreshed every 15 seconds for 45, and one refreshed every minute for three minutes.
 
-In both cases the metric has no value for that round, any check that touches it evaluates to **unknown**, and the state machine follows its `onUnknown` branch. That branch is where you decide what "I could not tell" should mean for your strategy. See [States and Start](../080-states-and-start.md) for how the three branches route, and consider whether an [alternative metric](060-alternative-metrics.md) with a locally computed fallback is a better answer than skipping.
+In each case the metric has no value for that round, any check that touches it evaluates to **unknown**, and the state machine follows its `onUnknown` branch. That branch is where you decide what "I could not tell" should mean for your strategy. See [States and Start](../080-states-and-start.md) for how the three branches route, and consider whether an [alternative metric](060-alternative-metrics.md) with a locally computed fallback is a better answer than skipping.
 
 A good habit: give every state that touches a platform metric an `onUnknown` you would be happy to see on the very first round.
 

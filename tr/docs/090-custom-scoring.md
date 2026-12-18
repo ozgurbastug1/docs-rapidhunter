@@ -52,6 +52,10 @@ Yukarıdaki yapıda görüldüğü gibi, "special" olarak etiketlenmiş varlıkl
 
 İki okuma, profile bir varlığın nerede durduğunu söyler: bulunan varlıklar arasında özel skora göre sırası olan `scoring.rank` ve bir yeri olup olmadığını gösteren `scoring.isSelected`. İkisi de özel skorlama gerektirir ve onsuz bunları kullanan bir profil yüklenirken reddedilir. Kendi skoru bilinmeyen bir varlık sıra okumaz; bu yüzden onun üzerindeki bir denetim `onUnknown` dalına gider, yeri ise yine `sortUnknownLast` ile belirlenir. Satış yönü bunları, ilk sıraların dışına düşen bir varlıktan çıkıp yerini daha iyisine açmak için kullanabilir. Okumalar için bkz. [Basit Metrikler](040-metrics/020-simple-metrics.md#bir-varlığın-özel-skora-göre-nerede-durduğu), eksiksiz bir profil için [Momentum Rotasyonu](015-recipes/080-momentum-rotation.md).
 
+### Skordan önce bir kısa liste
+
+Yerler tek bir skoru izler; bu yüzden bir metrikle en üstteki birkaç varlığı tutup yalnızca onları başka bir metrikle sıralayan yerleşik bir ikinci aşama yoktur. Bugün iki tasarım onu kurar, [İki Aşamalı Sıralama](015-recipes/110-two-stage-ranking.md)'da: küçük bir Map direktifinde tutulan bir kısa listeyi skora katan tam bir tasarım ve varlıkları likiditeye göre sıralayıp yerler arasından seçimi durumlara bırakan tamamen yerel bir tasarım. Yerleşik bir kısa liste adımı planlanmaktadır. Bir tarih belirlenmemiştir.
+
 Özel skorlama kapalıyken yerler, tarama sırası ve emirler tam olarak [Bulunan varlıkları sınırlamak](030-assets-and-budget.md#bulunan-varlıkları-sınırlamak) bölümünde anlatıldığı gibi çalışır.
 
 > Not: özel skorlama etkinken, süreç yeniden başlatıldıktan sonraki ilk tur yalnızca ölçüm yapar ve aksiyon almaz. Nedeni için bkz. [Mimari › Özel skorlama](150-architecture.md#özel-skorlama).

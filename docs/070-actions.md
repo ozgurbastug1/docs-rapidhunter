@@ -24,6 +24,8 @@ Simple actions can be used in the states logic (described in next sections), and
 
 > **A cancellation cannot be narrowed to one account type.** Writing `accType` inside a cancel group is refused at load. Cancelling is not yet scoped by account, so the key would read as a restriction while the cancellation still reached every surface the asset has orders on - a guard that looks attached and never fires. Take it off until it can act.
 
+**Skipping or pausing cancels nothing.** `misc.skip` ends the side for this round and `misc.pause` pauses the strategy, and both leave the orders that already stand where they are. To take an asset's orders down, route to `ordersSideCurrent.cancel_all` instead. What a stop does with them is your choice: see [What happens to my open orders when the strategy stops?](145-faq.md#what-happens-to-my-open-orders-when-the-strategy-stops)
+
 ## Competition Actions
 Competition actions allow users to specify multiple order distributions on a specific target, given various constraints such as budget, speed/rate, inner and outer limits. Multiple competition actions can be defined by users, to be used in their competition logic in the states (described in next sections). The strategy aims to achieve a final order distribution on a target asset, dictated by the action definition and constraints, and submit create/cancel orders to exchange if needed, while optimizing the change complexity and overhead. 
 

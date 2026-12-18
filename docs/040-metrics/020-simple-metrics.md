@@ -346,6 +346,14 @@ The `avg_price`, `sum_quantity` and `sum_total` readings of the depth groups (`d
 
 The worst level is the last one the venue returns: exchanges often send only part of a deep book, which `rankMax` shows.
 
+## Order readings with no orders
+The order groups (`ordersSideCurrent`, `ordersSideCross`, `ordersSideBuy`, `ordersSideSell`) read the strategy's own open orders. On a market where it has none:
+
+- `nrOfOrders`, `nrOfGroups`, `sum_quantity` and `sum_total` read `0` while the strategy knows its open orders. It knows them from the start, as it takes them from the vault's own reading, and after each reading of them that works.
+- After a reading of the orders fails, the same four read **unknown** until a reading of them works again, so a check on them takes its `onUnknown` branch rather than taking orders it could not read for no orders. A failed reading of one market leaves only that market unknown.
+- The best, worst, average, newest and oldest readings (`best_price`, `worst_rank`, `avg_price`, `newest_durationHours` and the like) stay unknown with no orders, as there is nothing to measure.
+- With [fake mode](../140-glossary.md#fake-mode) on, the orders are always known, as the paper book is the strategy's own.
+
 ## Reading from another vault
 Every simple metric reads from the strategy's default vault. To read one from another vault of the profile, give the field an object that pins it with `targetVault`, or with `vault` inside `route`. Both are the same pin and take a vault alias from the [`vaults` block](../200-beyond-spot/010-vaults-and-account-types.md#declaring-vaults--the-vaults-block):
 

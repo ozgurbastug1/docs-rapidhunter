@@ -17,10 +17,12 @@ Bunları başlangıç şablonu olarak kullanın. Bir profili kopyalayın, parame
 | [Havuzdan Favori Varlıklar](070-favorite-assets.md) | Ortalamaya dönüş | Havuzda tutulan bir liste | Düşük | Yalnızca havuzunuzun listelediği varlıklarda işlem yapmak, yeniden yayına almadan değiştirilebilir |
 | [Momentum Rotasyonu](080-momentum-rotation.md) | Trend takibi | Çok sayıda dinamik, beşi tutulur | Orta-Yüksek | Bulunan varlıklardan en güçlülerini tutmak ve geride kalanlardan rotasyonla çıkmak |
 | [Grafik Göstergesi Sinyali](090-chart-indicator-signal.md) | Osilatör sinyali | Birkaç sabit | Orta | Her varlığı düğümün hesapladığı bir grafik göstergesine göre almak ve satmak |
+| [Gaussian Kanalı](100-gaussian-channel.md) | Kanal kırılması | Birkaç sabit | Orta | Bir Gaussian filtresi kanalının üstündeki kapanışı almak ve orta çizgisinde çıkmak |
+| [İki Aşamalı Sıralama](110-two-stage-ranking.md) | Trend takibi | Çok sayıda dinamik, üçü ile beşi tutulur | Orta-Yüksek | Likit bir kısa listeden en iyi birkaçını tutmak; küçük bir map ile ya da tamamen profilin içinde kurulur |
 
 Yeniyseniz, **[Düşüşte Al](010-buy-the-dip.md)** ile başlayın — doğrudan [Başlangıç Rehberi](../012-getting-started.md) öğreticisinin üzerine kurulur.
 
-[Borsalar Arası Kopukluk](050-cross-exchange-dislocation.md) diğerlerinden ayrılır: borsanın yayımlamadığı veriyi okur, bu yüzden ondan önce [Platform Metrikleri](../040-metrics/025-platform-metrics.md)'ni okuyun. [Havuzdan Favori Varlıklar](070-favorite-assets.md) bir havuz direktifi okur; aynı sayfa onu da anlatır. [Momentum Rotasyonu](080-momentum-rotation.md) bir platform göstergesi de okur ve varlıklarını deneysel olan [özel skorlama](../090-custom-scoring.md) ile sıralar. [Grafik Göstergesi Sinyali](090-chart-indicator-signal.md) sinyalini [Grafik Metrikleri](../040-metrics/027-chart-metrics.md)'nden okur.
+[Borsalar Arası Kopukluk](050-cross-exchange-dislocation.md) diğerlerinden ayrılır: borsanın yayımlamadığı veriyi okur, bu yüzden ondan önce [Platform Metrikleri](../040-metrics/025-platform-metrics.md)'ni okuyun. [Havuzdan Favori Varlıklar](070-favorite-assets.md) bir havuz direktifi okur; aynı sayfa onu da anlatır. [Momentum Rotasyonu](080-momentum-rotation.md) bir platform göstergesi de okur ve varlıklarını deneysel olan [özel skorlama](../090-custom-scoring.md) ile sıralar. [Grafik Göstergesi Sinyali](090-chart-indicator-signal.md) sinyalini [Grafik Metrikleri](../040-metrics/027-chart-metrics.md)'nden okur. [Gaussian Kanalı](100-gaussian-channel.md) aynı grafik metriklerini okur ve ikinci yarısı henüz çıkmamış bir düğüm sürümü gerektirir. [İki Aşamalı Sıralama](110-two-stage-ranking.md), deneysel olan [özel skorlama](../090-custom-scoring.md) üzerine kurulur.
 
 ## Her tarif neler içerir
 

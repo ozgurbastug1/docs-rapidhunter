@@ -144,6 +144,8 @@ Selection is the candidate list the buy budget competes over. Banding narrows it
 - On **price** and **spread**, one piece means one band holding everything, so `select: [1]` keeps every asset that passed those basic checks.
 - On **volume**, one piece is a cheap two-way filter, because piece 0 still exists: `select: [1]` keeps assets that report a volume, `select: [0]` keeps only those that do not, and `select: [0, 1]` keeps both. No sorting is done, so it costs nothing on a wide asset list.
 
+Pieces are counted again every round, from the assets on the list that round. When assets join or leave the list, or their price, volume or spread moves them past a neighbour, the pieces are drawn again, so an asset can change piece from one round to the next.
+
 An asset's band is worked out fresh every round, so one that loses its volume moves to piece 0 and leaves the candidate list if you did not select 0 — it is not held in the band it happened to occupy earlier.
 
 ## Budget

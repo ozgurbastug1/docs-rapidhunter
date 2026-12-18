@@ -25,6 +25,8 @@ Basit aksiyonlar durum mantığında (sonraki bölümlerde açıklanan) kullanı
 
 > **Bir iptal tek bir hesap türüne daraltılamaz.** Bir iptal grubunun içine `accType` yazmak yüklemede reddedilir. İptal henüz hesaba göre kapsamlanmadığı için bu anahtar bir kısıtlama gibi görünürken iptal, varlığın emri bulunan her yüzeye ulaşmaya devam ederdi - bağlı görünen ama hiç devreye girmeyen bir koruma. Devreye girebilene kadar onu kaldırın.
 
+**Atlamak ya da duraklatmak hiçbir emri iptal etmez.** `misc.skip` yönü bu tur için bitirir, `misc.pause` stratejiyi duraklatır; ikisi de bekleyen emirleri olduğu yerde bırakır. Bir varlığın emirlerini kaldırmak için bunların yerine `ordersSideCurrent.cancel_all`'a yönlendirin. Bir durdurmanın onlara ne yapacağı ise sizin seçiminizdir: bkz. [Strateji durunca açık emirlerime ne olur?](145-faq.md#strateji-durunca-açık-emirlerime-ne-olur)
+
 ## Kapışma Aksiyonları
 
 Kapışma aksiyonları, kullanıcıların belirli bir hedef üzerinde çeşitli kısıtlar (bütçe, hız/oran, iç ve dış limitler) ile birden fazla emir dağılımı belirtmesine olanak tanır. Kullanıcılar, durumlarda kullanmak üzere birden fazla kapışma aksiyonu tanımlayabilir. Strateji, aksiyon tanımı ve kısıtlamaları tarafından dikte edilen hedef bir emir dağılımı elde etmeye çalışır ve gerekirse değişim karmaşıklığını ve yükünü en aza indirirken borsaya aksiyona uygun emir aksiyonları gönderir.

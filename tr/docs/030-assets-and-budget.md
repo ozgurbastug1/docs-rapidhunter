@@ -144,6 +144,8 @@ Seçim, alım bütçesinin üzerinde yarıştığı aday listesidir. Parçalama 
 - **Fiyat** ve **makasta** tek parça, her şeyi tutan tek bir dilim demektir; `select: [1]` bu temel kontrolleri geçen her varlığı tutar.
 - **Hacimde** tek parça ucuz bir ikili süzgeçtir, çünkü 0 parçası hâlâ vardır: `select: [1]` hacim bildiren varlıkları tutar, `select: [0]` yalnızca bildirmeyenleri, `select: [0, 1]` ise her ikisini. Sıralama yapılmadığı için geniş bir varlık listesinde hiçbir maliyeti yoktur.
 
+Parçalar her turda, o turdaki listede bulunan varlıklardan yeniden sayılır. Listeye varlıklar girdiğinde ya da çıktığında veya fiyatları, hacimleri ya da spread'leri bir komşunun önüne geçtiğinde parçalar yeniden çizilir; bu yüzden bir varlık bir turdan diğerine parça değiştirebilir.
+
 Bir varlığın dilimi her turda yeniden hesaplanır; dolayısıyla hacmini kaybeden bir varlık 0 parçasına geçer ve 0'ı seçmediyseniz aday listesinden çıkar — daha önce bulunduğu dilimde tutulmaz.
 
 ## Bütçe

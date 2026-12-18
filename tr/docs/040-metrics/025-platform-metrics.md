@@ -56,6 +56,7 @@ Bunların hiçbiri için bağlantı, anahtar veya gizli bilgi yapılandırmazsı
 | `use` | evet | Platform yolu; `"<kategori>.<alanGrubu>.<alan>"` biçiminde yazılır. Profil yüklenirken platformun kendi kataloğunda aranır. |
 | `override` | bazı yollar için | Yalnızca sizin verebileceğiniz seçimleri sabitler: `venue` ve değerin kendi ihtiyaç duyduğu seçiciler (`country` gibi). Bkz. [Kim neyi verir](#kim-neyi-verir). |
 | `project` | yalnızca metin, liste ve gruplu değerler için | Sayısal olmayan bir alanı tek bir sayıya indirger. Aşağıda bkz. [Sayıya indirgeme](#sayıya-indirgeme). |
+| `read` | hayır | Metriğin verdiği şey: yazılmazsa `"value"`, yani değerin kendisi, ya da `"age"`, platformun onu kaç saniye önce yanıtladığı. Bkz. [Bir değerin yaşı](#bir-değerin-yaşı). |
 
 ### Yolu okumak
 
@@ -516,13 +517,21 @@ Havuzun direktifler sayfasındaki **Favorite Assets** şablonu böyle bir tablo 
 - **Bir tablonun `text`'i değer değil, özettir.** Map için `text`, ilk birkaç girdi ve kalanların sayısıdır; kırpılmıştır. Bir listelemenin bir şey gösterebilmesi için oradadır. Ondan asla indirgeme yapmayın - `path` ile birlikte `entries` kullanın.
 - **Sabit bir yol her varlık için tek bir girdi okur.** `{ "path": "BTC" }` profil yüklenirken tek bir girdiyi adlandırır ve turdaki her varlık aynı o girdiyi okur. Turun o an taradığı varlığı okumak için yukarıda gösterildiği gibi onun yerine `{asset}` yazın.
 
-`updatedOn`, değerin yanında yayımlanır; böylece bir strateji uzun süredir kimsenin dokunmadığı bir direktife göre hareket etmeyi reddedebilir. Bir direktifi okumak havuzun kendi kotasından harcar ve bu sayfadaki her şeyle aynı koşullarda tazelenir.
+`updatedOn`, değerin yanında yayımlanır; böylece bir strateji uzun süredir kimsenin dokunmadığı bir direktife göre hareket etmeyi reddedebilir. Değerin son değiştiği zamandır ve milisaniye cinsindendir; `now.totalSecs` ise saniye sayar, bu yüzden ikisini karşılaştırmadan önce onu 1000'e bölün: `signalChangedOn` `pools.directiveValue.updatedOn` okuyorsa, `now.totalSecs - signalChangedOn / 1000` fonksiyonel metriği son değişiklikten beri geçen saniyedir. Aynı değeri yeniden yazmak onu ilerletmez. Hâlâ çalıştığını göstermesi gereken bir betik bu yüzden her seferinde farklı bir şey yazar, örneğin kendine ait bir Number direktifine o anki Unix saniyesini; bir kontrol de bunu `now.totalSecs` ile karşılaştırır. Bir [okumanın yaşı](#bir-değerin-yaşı) başka bir soruyu yanıtlar: hâlâ yazan biri olsun ya da olmasın, platformun ne kadar önce yanıt verdiğini.
+
+Bir direktifi okumak havuzun kendi kotasından harcar ve bu sayfadaki her şeyle aynı koşullarda tazelenir, ayrıca değiştiği anda da hemen tazelenir.
+
+### Bir direktif değiştiğinde
+
+Bir direktif yazıldığında - havuzun sayfasında, Platform API üzerinden ya da harici bir ajan tarafından - platform, havuzun stratejilerini çalıştıran her makineye, makinenin zaten açık tuttuğu bağlantı üzerinden haber verir. O stratejilerin her `pools` okuması, yani değerler, tanımlar ve değişiklik geçmişi, kendi hızını beklemeden stratejinin bir sonraki turunda yeniden istenir. Bu istek, makinenin değişiklikten önce hatırladığı hiçbir şeyi kullanmaz.
+
+Düzenli tazeleme eskisi gibi sürer. Yolda kaybolan bir haber, değişikliğin yalnızca direktifin kendi hızında okunması anlamına gelir. Havuzun kotası harcandığı için duraklatılmış bir okuma ise önce o duraklamayı bekler.
 
 ## Tazelik ve maliyet
 
 Platform metrikleri, bir ifade onlardan her söz ettiğinde platformdan taze okunmaz. Bu çok fazla istek olurdu. Bunun yerine:
 
-- **Değerler bir programa göre tazelenir.** Her değer kendi saatinde tazelenir: turlar birbirini ne kadar hızlı izlerse izlesin, aralığı dolduğunda bir tazeleme gerekir. Tazelemeler arasında, her durum kontrolündeki her okuma son tazelemedeki değeri döndürür; maliyetsiz ve beklemesiz. Bir durum kontrolünün bir platform metriğinde asla takılmamasının nedeni budur.
+- **Değerler bir programa göre tazelenir.** Her değer kendi saatinde tazelenir: turlar birbirini ne kadar hızlı izlerse izlesin, aralığı dolduğunda bir tazeleme gerekir. Tazelemeler arasında, her durum kontrolündeki her okuma son tazelemedeki değeri döndürür; maliyetsiz ve beklemesiz. Bir durum kontrolünün bir platform metriğinde asla takılmamasının nedeni budur. Havuzunuzun direktifleri, biri değiştirildiği anda da yeniden okunur (bkz. [Bir direktif değiştiğinde](#bir-direktif-değiştiğinde)).
 - **Aynı soruyu soran metrikler birlikte yürür.** Aynı alan grubundaki ve aynı sabitlenmiş seçicilere sahip metrikler, her biri yanıttan hangi alanı alırsa ve onu nasıl indirgerse indirgesin, platforma aynı soruyu sorar. Taranan varlığı izlediklerinde, stratejinin izlediği varlıkları birlikte yürürler: her geçiş her varlığı bir kez sorar ve her metrik değerini o tek yanıttan alır. Aynı 19 varlık üzerindeki 19 böyle metrik, her biri 19 çağrılık ayrı bir yürüyüş yerine geçiş başına 19 çağrıya mal olur.
 - **Aynı sorular bir kez sorulur.** Aynı makinedeki iki strateji `BTC`'nin birleşik son fiyatını istiyorsa bu tek bir istektir ve ikisi de sonucu okur. Genel veri makinedeki her strateji arasında böyle paylaşılır; dolayısıyla ne kadar çok strateji çalıştırırsanız her biri o kadar ucuza gelir. Bir strateji, bir turun yüzlerce çağrıyı beklememesi için tur başına platforma yalnızca sınırlı sayıda soru sorar. Makinede zaten bulunan bir yanıt, bir başka metriğin ya da bir başka stratejinin onu az önce istemiş olması ya da tam şu anda istiyor olması fark etmeksizin, bu sayıya karşı hiçbir şeye mal olmaz.
 - **Bir liste okuması tam olarak izlenen öğeleri ister.** Bazı değerler, tek bir çağrının birçok öğeye birden yanıt verdiği bir listeden okunur; market listesi ya da bir borsanın varlık ticker'ları gibi. Liste adlarla istenebiliyorsa strateji tam olarak izlediği öğeleri ister, çağrı başına en fazla 100 ad; böylece 19 varlık tazeleme başına tek çağrı, 250 varlık üç çağrıdır. Bir değer öğe öğe de okunabiliyorsa strateji, daha az çağrıya mal olduğunda listeyi alır. Siz seçmezsiniz; profil yüklenirken karar verilir ve varlık listeniz kayda değer biçimde değiştiğinde yeniden gözden geçirilir.
@@ -542,8 +551,33 @@ Oradan gördüğüne göre uyum sağlar:
 Bilmeye değer üç sonuç:
 
 - **Her platform değerinin kendi istek kotası vardır ve onu okuyan tüm metrikler bunu paylaşır.** Kota havuzunuzundur; bu yüzden havuzun her stratejisi, hangi makinede olursa olsun, ondan çeker. [Platform API sayfası](https://trademire.ai/papi) her isteğin güncel hız sınırını listeler. Aynı değeri okuyan birkaç metrik tek bir kotadan çeker; dolayısıyla aralıkları o kotanın içine sığacak şekilde birlikte belirlenir. Havuzun stratejileri birlikte daha fazlasını istediğinde platform reddeder ve metrikler geri çekilir. *Aynı şeyi* - aynı değeri ve aynı seçicileri - isteyen metrikler tek bir istektir ve bir kez sayılır. Platform tüm borsaları borsa başına tek bir listede yanıtlıyorsa, o listenin dört farklı borsasına sabitlenmiş metrikler aynı şeyi ister ve tek bir isteğe mal olur; her biri yine kendi borsasının satırını okur. Adres borsayı bir seçici olarak alıyorsa her borsa ayrı bir istektir.
-- **Zamanlama asla bir söz değildir.** Mantığınız bir değerin belirli bir saniye sayısından daha eski olmamasına bağlıysa bunu varsaymayın. Bunun yerine stratejinin kendi ölçtüğü bir değerle karşılaştırın.
+- **Zamanlama asla bir söz değildir, ama denetlenebilir.** Mantığınız bir değerin belirli bir saniye sayısından daha eski olmamasına bağlıysa bunu varsaymayın. Yaşını okuyun (bkz. [Bir değerin yaşı](#bir-değerin-yaşı)) ve onu denetleyin, ya da stratejinin kendi ölçtüğü bir değerle karşılaştırın.
 - **Bir değerin ne kadar taze olduğu ile ne kadar geride olduğu ayrı sorulardır.** Tazeleme, platformun en son ne zaman sorduğunu söyler; cevabın geldiğinde ne kadar eski olduğu hakkında bir şey söylemez. Ücretsiz verilen bir hisse fiyatı çoğunlukla gerçek piyasanın çeyrek saat gerisindedir, yani yeni çekilmiş olabilir ama çoktan değişmiş bir piyasayı anlatır. Bunun geçerli olduğu yerde değerin yanında `sourceDelaySecs` bulunur ve kaç saniye geride olduğunu söyler. Fiyat anlık olduğunda bu alan hiç gönderilmez, yani yokluğu bilinmiyor değil, canlı demektir. Varlık fiyatları canlıdır ve bu alanı taşımaz; gecikmeli bir kaynaktan gelen hisse fiyatları kendi gecikmesini taşır. Mantığınız eski bir fiyatta kenarda durmalıysa varsaymak yerine bu değeri okuyup kontrol edin.
+
+## Bir değerin yaşı
+
+Bir metrik, değerin kendisi yerine değerin yaşını verebilir: platformun onu kaç saniye önce yanıtladığını. Onu değerin yanında, aynı `use` ve `override` ile tanımlayın ve `"read": "age"` ekleyin:
+
+```jsonc
+"metricsPlatform": {
+  "tradingEnabled": {
+    "use": "pools.directiveValue.number",
+    "override": { "directiveKey": "trading_on" }
+  },
+  "tradingEnabledAge": {                             // Yukarıdaki direktifin kaç saniye önce yanıtlandığı
+    "use": "pools.directiveValue.number",
+    "override": { "directiveKey": "trading_on" },
+    "read": "age"
+  }
+}
+```
+
+Bir kontrol böylece işlem yapmadan önce yakın tarihli bir yanıt isteyebilir, örneğin `tradingEnabled == 1 && tradingEnabledAge < 60`.
+
+- **Ek bir maliyeti yoktur.** Yaş platforma değerle aynı soruyu sorar, bu yüzden ikisi birlikte yürür ve tek bir çağrı ikisini de yanıtlar.
+- **Tempoyla birlikte büyür.** Yanıt makineye ulaştığı andan itibaren ondalıklarla sayar ve bir sonraki yanıta kadar büyümeye devam eder. Bir değer değişmeye devam ederken kendi temposunda sorulur, bu yüzden her 5 saniyede tazelenen bir değer 0 ile yaklaşık 5 arasında okunur. Aynı kaldığı sürece temposu sekiz katına kadar uzar, bu yüzden aynı değer yaklaşık 40'a kadar okuyabilir. Bir kontrolün sınırını buna göre seçin.
+- **Değer yoksa yaş da yoktur.** Değerin olmadığı her durumda, yani henüz gelmediğinde, platformun bu öğe için bir şeyi olmadığında ya da değer bayatladığında, yaşın da değeri olmaz ve ona dayanan bir kontrol `onUnknown` dalını izler.
+- **Yazılmazsa `read` değeri `"value"` olur.** Başka herhangi bir sözcük bir yükleme hatasıdır.
 
 ## Platformun yayımlamadığı bir ad reddedilir
 
@@ -557,12 +591,14 @@ Pratikteki sonuç: **platform bir alanı kaldırdıktan ya da yeniden adlandırd
 
 ## Değer olmadığında
 
-Her ad doğru olsa bile bir platform metriğinin **belirli bir tur için** yine de değeri olmayabilir ve bu bir arıza değil, olağan bir durumdur. Bu iki şekilde olur:
+Her ad doğru olsa bile bir platform metriğinin **belirli bir tur için** yine de değeri olmayabilir ve bu bir arıza değil, olağan bir durumdur. Bu üç şekilde olur:
 
 1. **Değer henüz gelmemiştir.** Bir başlangıçtan sonraki ilk turlar, ilk tazeleme tamamlanmadan önce.
 2. **Platformun bu öğe için ölçümü yoktur.** Birleşik değeri olmayan, az listelenmiş bir varlık; boşluğu olan bir makro seri; bu varlık için geçerli olmayan bir alan. Bunun *öğeyle* ilgili olduğunu, metrikle değil, unutmayın: ölçüm vardır, yalnızca bu varlığın altında bir şey yoktur ve profili düzenlemek bunu değiştirmez.
 
-Her iki durumda da metriğin o tur için değeri olmaz, ona dokunan her kontrol **bilinmeyen** olarak değerlendirilir ve durum makinesi `onUnknown` dalını izler. O dal, "söyleyemedim"in stratejiniz için ne anlama gelmesi gerektiğine karar verdiğiniz yerdir. Üç dalın nasıl yönlendirildiği için bkz. [Durumlar ve Başlangıç](../080-states-and-start.md) ve atlamak yerine yerel olarak hesaplanan bir yedeğe sahip bir [alternatif metriğin](060-alternative-metrics.md) daha iyi bir yanıt olup olmadığını değerlendirin.
+3. **Değer bayatladı.** Platform yavaş olduğu ya da kota tükendiği için yeni bir yanıt gelmediğinde, son değer değerin kendi temposunun üç katı kadar, en az 30 saniye geçerli sayılır. Sonra yeni bir yanıt gelene kadar metriğin değeri olmaz ve konsol okumanın bayatladığını söyler. Her 5 saniyede tazelenen bir değer 30 saniye, her 15 saniyede tazelenen 45 saniye, dakikada bir tazelenen ise üç dakika geçerli sayılır.
+
+Her durumda metriğin o tur için değeri olmaz, ona dokunan her kontrol **bilinmeyen** olarak değerlendirilir ve durum makinesi `onUnknown` dalını izler. O dal, "söyleyemedim"in stratejiniz için ne anlama gelmesi gerektiğine karar verdiğiniz yerdir. Üç dalın nasıl yönlendirildiği için bkz. [Durumlar ve Başlangıç](../080-states-and-start.md) ve atlamak yerine yerel olarak hesaplanan bir yedeğe sahip bir [alternatif metriğin](060-alternative-metrics.md) daha iyi bir yanıt olup olmadığını değerlendirin.
 
 İyi bir alışkanlık: bir platform metriğine dokunan her duruma, daha ilk turda görmekten memnun olacağınız bir `onUnknown` verin.
 

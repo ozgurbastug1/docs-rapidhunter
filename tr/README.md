@@ -20,6 +20,8 @@ TradeMire Rapid Hunter, sabit ya da dinamik olarak birden fazla varlıkta kapı�
    7. [Havuzdan Favori Varlıklar](docs/015-recipes/070-favorite-assets.md)
    8. [Momentum Rotasyonu](docs/015-recipes/080-momentum-rotation.md)
    9. [Grafik Göstergesi Sinyali](docs/015-recipes/090-chart-indicator-signal.md)
+   10. [Gaussian Kanalı](docs/015-recipes/100-gaussian-channel.md)
+   11. [İki Aşamalı Sıralama](docs/015-recipes/110-two-stage-ranking.md)
 6. [Portföy Varlığı ve Alış/Satış Aktivasyonu](docs/020-portfolio-and-activation.md)
 7. [Varlıklar ve Bütçe](docs/030-assets-and-budget.md)
 8. [Metrikler](docs/040-metrics/README.md)

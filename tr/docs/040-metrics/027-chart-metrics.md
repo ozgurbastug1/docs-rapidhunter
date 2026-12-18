@@ -32,13 +32,15 @@ Grafik metrikleri, platform metrikleri gibi **açık bir katalogdur**: adı siz 
 | `output` | hayır | Hangi çıktının okunacağı. Her göstergenin bugün tek çıktısı vardır, `value`. |
 | `market` | hayır | Tek bir marketi sabitler, `BTC/USDT` gibi yazılır. |
 | `exactOnly` | hayır | `true`, yaklaşık eski mumları reddeder. Bkz. [Geçmiş](#geçmiş-ve-yaklaşık-eski-mumlar). |
+| `source` | hayır | Yalnızca kapanışı okuyan bir göstergenin bunun yerine okuduğu mum serisi: `open`, `high`, `low`, `hl2`, `hlc3`, `ohlc4`, `trueRange` ya da `volume`. Yazılmazsa kapanış. Bir sonraki düğüm sürümüyle gelir. Bkz. [Gaussian Channel tarifi](../015-recipes/100-gaussian-channel.md#tam-sürüm). |
 
 Bir tanımda aşağıdakilerden biri varsa profil yüklenirken reddedilir:
 
-- bilinmeyen bir gösterge, mum uzunluğu ya da çıktı
+- bilinmeyen bir gösterge, mum uzunluğu, çıktı ya da `source`
 - göstergenin sahip olmadığı bir ayar
 - aralığının dışında kalan bir ayar ya da göstergenin tam sayı istediği yerde kesirli bir sayı
 - `BTC/USDT` gibi yazılmamış bir market
+- her mumun diğer parçalarını kendisi okuyan bir göstergede, örneğin `supertrend`'de, `source`
 - başka herhangi bir alan
 
 Mesaj metriğin adını söyler, bu yüzden bir yazım hatasını bulmak kolaydır.
@@ -102,6 +104,14 @@ Bundan fazlasına ihtiyaç duyan bir gösterge yine de hemen başlar. Düğüm, 
 | `1d`, `1w` | 73 saatlik mumlar |
 
 En yeni mumlar her zaman kesindir. Eski olanlar yalnızca göstergeyi ısıtır. Platformun eski geçmişinde bir boşluk olduğunda düğüm, boşluktan önceki mumdan sonrakine düz bir çizgiyle köprü kurar ve köprülenen bu mumlar hacim taşımaz. Onları reddetmek için `"exactOnly": true` yazın. O zaman kesin geçmiş göstergenin ihtiyacından kısa olduğu sürece değer bilinmeyen kalır. Platform sabit bir pencere tuttuğu için, kısa bir mumdaki uzun bir göstergede bu her zaman demektir.
+
+## Bir gösterge ne kadar geçmiş alır
+
+Bir gösterge, platformun o mum uzunluğu için tuttuğu her kesin mumu alır, yukarıdaki tablodaki sayılara kadar: `1d` için bu 240 muma kadardır. Referansta gerekli diye listelenen mum sayısına kesilmez ve daha uzun bir pencere düğümün daha fazlasını istemesine yol açmaz.
+
+Önceki değerini ileri taşıyan bir gösterge, yani `ehlersGaussianFilter` gibi özyinelemeli bir filtre, kendisine verilen en eski mumdan başlar ve en yeniye doğru ilerler. Değeri, arkasındaki geçmiş kadar oturmuştur. `1d` mumlarda 144 periyot ve 4 geçişle filtrenin belleği, verilebilecek 240 mumdan uzundur; bu yüzden en eski mumlar en yeni değerini hâlâ biraz çeker. Yıllarca geçmişi olan bir grafik aynı çizgiyi biraz farklı çizer.
+
+Yakın zamanda listelenmiş bir varlığın bundan az mumu vardır; bu yüzden filtresi daha az oturmuştur. İlk değerlerinin, varlığın tam bir geçmişi olduğunda aynı filtrenin çizdiği çizgiden farklı olmasını bekleyin ve üzerindeki erken bir sinyale dikkatle yaklaşın. `"exactOnly": true` ayarı bunu değiştirmez; yalnızca yukarıda anlatılan yaklaşık eski mumları reddeder.
 
 ## Bir değer bilinmediğinde
 

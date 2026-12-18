@@ -33,6 +33,19 @@ flowchart TD
 - **Varlıklar bir tur içinde sıralı olarak değerlendirilir**, paralel değil. Skor sırası globaldir; en yüksek skorlu varlığa önce dokunulur.
 - **Her varlık için satış yönü alış yönünden önce değerlendirilir.** Bu global bir geçiş değildir (önce *tüm* satış yönlerini, sonra *tüm* alış yönlerini yapmıyoruz). Varlık başına iç içe geçmiştir.
 
+### Bir rotasyon nakdini nereden alır?
+
+Bir rotasyon bir varlığı satar ve başka birini alır; bu yüzden bir turun sırası nakdi için önemlidir. Varlıklar skor sırasında tek tek alınır, her birinin önce satış yönü sonra alış yönü gelir. Bir alım, o anda boşta olanla sınırlanır: `budget.buyTarget` değeri ile boştaki bakiyenin ve varlığın kendi açık alışlarının toplamından küçük olanı. Çıkış dolmadan alınan bir yedek bu yüzden başta daha küçük girer ve nakit geri geldiğinde, alış kuralı geçerli kaldığı sürece, kalanı sonraki turlarda gelir. Önce her satışı çalıştıran bir geçiş bile nakdi ancak bir satış dolduktan ve bakiye yeniden okunduktan sonra boşa çıkarırdı.
+
+İki alış denetimi, bir yedeğin tutarın tamamını beklemesini sağlar:
+
+- `vaultPortfolio.available >= budget.buyTarget`, yalnızca o alımın hedef bütçesinin tamamı boştayken alır.
+- `vaultOrders.nrOfSells == 0`, yalnızca çalışan hiçbir satış emri kalmadığında alır. Bekleyen satış emri tutmayan bir stratejide, anında dolan bir çıkışla kullanın; satış emirlerini uzun süre açık tutan bir stratejide kullanmayın.
+
+İkisi de okumalarının `metricsSimple` içinde tanımlanmasını gerektirir: `vaultPortfolio.available`, `budget.buyTarget` ve `vaultOrders.nrOfSells`.
+
+Ayrıca `dynamic` ya da `fixed` altında `"duplex": false` ayarlayın. Bu durumda zaten tutulan bir varlık aynı geçişte daha fazla alınmaz ve çıkışların boşa çıkardığı nakit yeni varlıklara gider. Kısa anlatım [SSS](145-faq.md#bir-rotasyon-nakdini-nereden-alır)'tedir.
+
 ## Metrik hesaplama yaşam döngüsü
 
 Metrikler varsayılan olarak tembel hesaplanır. Durum makinesi `marketSummary.bestBid`'i yalnızca ona referans veren bir ifadeye ulaşıldığında ister. Aynı metrik aynı varlığın aynı taramasında üç farklı `check` ifadesinde referans alındıysa, bir kez çekilir ve o tarama için önbelleğe alınır.

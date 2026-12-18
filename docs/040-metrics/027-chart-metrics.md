@@ -32,13 +32,15 @@ Chart metrics are an **open catalog**, like platform metrics: you choose the nam
 | `output` | no | Which output to read. Every indicator has one output today, `value`. |
 | `market` | no | Pins one market, written like `BTC/USDT`. |
 | `exactOnly` | no | `true` refuses approximate older candles. See [History](#history-and-approximate-older-candles). |
+| `source` | no | The candle series an indicator that reads the close alone reads instead: `open`, `high`, `low`, `hl2`, `hlc3`, `ohlc4`, `trueRange` or `volume`. Left out, the close. Arrives with the next node release. See [the Gaussian Channel recipe](../015-recipes/100-gaussian-channel.md#the-exact-version). |
 
 The profile is refused when it loads if a declaration has:
 
-- an unknown indicator, interval or output
+- an unknown indicator, interval, output or source
 - a setting the indicator does not have
 - a setting outside its range, or a fraction where the indicator wants a whole number
 - a market that is not written like `BTC/USDT`
+- a `source` on an indicator that reads other parts of each candle itself, such as `supertrend`
 - any other field
 
 The message names the metric, so a typo is easy to find.
@@ -102,6 +104,14 @@ An indicator that needs more than that still starts at once. The node puts appro
 | `1d`, `1w` | 73-hour candles |
 
 The newest candles are always exact. The older ones only warm the indicator up. Where the platform's older history has a gap, the node bridges it with a straight line from the candle before the gap to the candle after it, and those bridged candles carry no volume. Set `"exactOnly": true` to refuse them. The value then stays unknown while the exact history is shorter than the indicator needs. The platform keeps a fixed window, so for a long indicator on a short candle that means always.
+
+## How much history an indicator gets
+
+An indicator is given every exact candle the platform keeps for its length, up to the counts in the table above: on `1d` that is up to 240 candles. It is not cut to the number of candles the reference lists as needed, and a longer window never makes the node ask for more.
+
+An indicator that carries its previous value forward, a recursive filter such as `ehlersGaussianFilter`, starts at the oldest candle it is given and runs forward to the newest. Its value is only as settled as the history behind it. With a period of 144 and 4 passes on `1d` candles, the filter's memory is longer than the 240 candles it can be given, so the oldest candles still pull on its newest value a little. A chart with years of history draws the same line slightly differently.
+
+A recently listed asset has fewer candles than that, so its filter has settled less. Expect its first values to differ from the line the same filter draws once the asset has a full history, and treat an early signal on it with care. Setting `"exactOnly": true` does not change this, as it only refuses the approximate older candles described above.
 
 ## When a value is unknown
 
