@@ -16,7 +16,7 @@ Grafik metrikleri, platform metrikleri gibi **açık bir katalogdur**: adı siz 
     "indicator": "ehlersUniversalOscillator",   // Zorunlu: referanstan bir gösterge anahtarı
     "interval": "4h",                           // Zorunlu: mum uzunluğu, 1m, 5m, 15m, 1h, 4h, 1d ya da 1w
     "params": { "band": 20 },                   // İsteğe bağlı: göstergenin ayarları, her biri kendi aralığında
-    "output": "value",                          // İsteğe bağlı: her gösterge bugün tek çıktı verir, value
+    "output": "value",                          // İsteğe bağlı: boş bırakılırsa value, yalnızca mesaAdaptiveMovingAverage başka bir çıktı verir, fama
     "market": "BTC/USDT",                       // İsteğe bağlı: tek bir marketi sabitler. Boş bırakırsanız taranan her varlığın kendi marketi okunur
     "venue": "current",                         // İsteğe bağlı: tek bir borsanın kendi mumları, "current" vault'unuzun borsası demektir. Boş bırakırsanız tüm borsalar birleşik okunur
     "exactOnly": false                          // İsteğe bağlı: true, yaklaşık eski mumları hiç kullanmaz
@@ -29,10 +29,10 @@ Grafik metrikleri, platform metrikleri gibi **açık bir katalogdur**: adı siz 
 | `indicator` | evet | [Referanstan](028-chart-indicators-reference.md) kopyalanan gösterge anahtarı. |
 | `interval` | evet | Mum uzunluğu: `1m`, `5m`, `15m`, `1h`, `4h`, `1d` ya da `1w`. |
 | `params` | hayır | Göstergenin ayarları. Boş bıraktığınız bir ayar varsayılanını alır. |
-| `output` | hayır | Hangi çıktının okunacağı. Her göstergenin bugün tek çıktısı vardır, `value`. |
+| `output` | hayır | Hangi çıktının okunacağı, boş bırakılırsa `value`. İkinci bir çıktısı yalnızca `mesaAdaptiveMovingAverage` göstergesinde vardır: onu izleyen daha yavaş çizgi olan `fama`. |
 | `market` | hayır | Tek bir marketi sabitler, `BTC/USDT` gibi yazılır. |
 | `exactOnly` | hayır | `true`, yaklaşık eski mumları reddeder. Bkz. [Geçmiş](#geçmiş-ve-yaklaşık-eski-mumlar). |
-| `source` | hayır | Yalnızca kapanışı okuyan bir göstergenin bunun yerine okuduğu mum serisi: `open`, `high`, `low`, `hl2`, `hlc3`, `ohlc4`, `trueRange` ya da `volume`. Yazılmazsa kapanış. Bir sonraki düğüm sürümüyle gelir. Bkz. [Gaussian Channel tarifi](../015-recipes/100-gaussian-channel.md#tam-sürüm). |
+| `source` | hayır | Yalnızca kapanışı okuyan bir göstergenin bunun yerine okuduğu mum serisi: `open`, `high`, `low`, `hl2`, `hlc3`, `ohlc4`, `trueRange` ya da `volume`. Yazılmazsa kapanış. Bkz. [Gaussian Channel tarifi](../015-recipes/100-gaussian-channel.md#tam-sürüm). |
 
 Bir tanımda aşağıdakilerden biri varsa profil yüklenirken reddedilir:
 
@@ -109,7 +109,7 @@ En yeni mumlar her zaman kesindir. Eski olanlar yalnızca göstergeyi ısıtır.
 
 Bir gösterge, platformun o mum uzunluğu için tuttuğu her kesin mumu alır, yukarıdaki tablodaki sayılara kadar: `1d` için bu 240 muma kadardır. Referansta gerekli diye listelenen mum sayısına kesilmez ve daha uzun bir pencere düğümün daha fazlasını istemesine yol açmaz.
 
-Önceki değerini ileri taşıyan bir gösterge, yani `ehlersGaussianFilter` gibi özyinelemeli bir filtre, kendisine verilen en eski mumdan başlar ve en yeniye doğru ilerler. Değeri, arkasındaki geçmiş kadar oturmuştur. `1d` mumlarda 144 periyot ve 4 geçişle filtrenin belleği, verilebilecek 240 mumdan uzundur; bu yüzden en eski mumlar en yeni değerini hâlâ biraz çeker. Yıllarca geçmişi olan bir grafik aynı çizgiyi biraz farklı çizer.
+Önceki değerini ileri taşıyan bir gösterge, yani `ehlersGaussianFilter` gibi özyinelemeli bir filtre, kendisine verilen en eski mumdan başlar ve en yeniye doğru ilerler. Değeri, arkasındaki geçmiş kadar oturmuştur. `1d` mumlarda 144 periyot ve 4 geçişle verilebilecek 240 mum yeterlidir: bunlardan önceki bütün mumlar filtrenin en yeni değerinde on milyonda birden az ağırlık taşır, bu yüzden yıllarca geçmişi olan bir grafik aynı çizgiyi çizer.
 
 Yakın zamanda listelenmiş bir varlığın bundan az mumu vardır; bu yüzden filtresi daha az oturmuştur. İlk değerlerinin, varlığın tam bir geçmişi olduğunda aynı filtrenin çizdiği çizgiden farklı olmasını bekleyin ve üzerindeki erken bir sinyale dikkatle yaklaşın. `"exactOnly": true` ayarı bunu değiştirmez; yalnızca yukarıda anlatılan yaklaşık eski mumları reddeder.
 

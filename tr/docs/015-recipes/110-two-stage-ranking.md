@@ -186,7 +186,7 @@ Burada likidite bir [grafik metriğidir](../040-metrics/027-chart-metrics.md) ve
 **Nelerden vazgeçer.**
 
 - **İkinci aşama "nitelikli olan ilk" varlıklardır, kesin bir sıra değil.** Tutulan üç varlık, beşin en güçlü üçü değil, momentum denetimini ilk geçen üçüdür.
-- **Likidite ortalamadır, medyan değil.** `volumeMovingAverage` günlük hacmin ortalamasını alır; bu yüzden çok büyük tek bir gün onu yükseltir. Medyan, bir sonraki düğüm sürümüyle gelen `source` alanını ister.
+- **Likidite ortalamadır, medyan değil.** `volumeMovingAverage` günlük hacmin ortalamasını alır; bu yüzden çok büyük tek bir gün onu yükseltir. Medyan için bunun yerine `movingMedian` göstergesini `"source": "volume"` ile okuyun; uzunluğunu `windowSize` belirler.
 - **Hacim, çiftin her günlük mumdaki haliyle 24 saatlik hacmidir**, [Hacim](../040-metrics/027-chart-metrics.md#hacim) bölümünde anlatıldığı gibi.
 
 ## Hangisi kullanılmalı

@@ -16,7 +16,7 @@ Chart metrics are an **open catalog**, like platform metrics: you choose the nam
     "indicator": "ehlersUniversalOscillator",   // Required: an indicator key from the reference
     "interval": "4h",                           // Required: the candle length, 1m, 5m, 15m, 1h, 4h, 1d or 1w
     "params": { "band": 20 },                   // Optional: settings of the indicator, each inside its range
-    "output": "value",                          // Optional: every indicator gives one output today, value
+    "output": "value",                          // Optional: value when left out; only mesaAdaptiveMovingAverage has another, fama
     "market": "BTC/USDT",                       // Optional: pins one market. Leave it out to read each scanned asset's own market
     "venue": "current",                         // Optional: one venue's own candles, "current" for your vault's. Leave it out for every venue combined
     "exactOnly": false                          // Optional: true never uses approximate older candles
@@ -29,10 +29,10 @@ Chart metrics are an **open catalog**, like platform metrics: you choose the nam
 | `indicator` | yes | The indicator key, copied from the [reference](028-chart-indicators-reference.md). |
 | `interval` | yes | The candle length: `1m`, `5m`, `15m`, `1h`, `4h`, `1d` or `1w`. |
 | `params` | no | Settings of the indicator. A setting you leave out takes its default. |
-| `output` | no | Which output to read. Every indicator has one output today, `value`. |
+| `output` | no | Which output to read, `value` when left out. Only `mesaAdaptiveMovingAverage` has a second one, `fama`, the slower line that follows it. |
 | `market` | no | Pins one market, written like `BTC/USDT`. |
 | `exactOnly` | no | `true` refuses approximate older candles. See [History](#history-and-approximate-older-candles). |
-| `source` | no | The candle series an indicator that reads the close alone reads instead: `open`, `high`, `low`, `hl2`, `hlc3`, `ohlc4`, `trueRange` or `volume`. Left out, the close. Arrives with the next node release. See [the Gaussian Channel recipe](../015-recipes/100-gaussian-channel.md#the-exact-version). |
+| `source` | no | The candle series an indicator that reads the close alone reads instead: `open`, `high`, `low`, `hl2`, `hlc3`, `ohlc4`, `trueRange` or `volume`. Left out, the close. See [the Gaussian Channel recipe](../015-recipes/100-gaussian-channel.md#the-exact-version). |
 
 The profile is refused when it loads if a declaration has:
 
@@ -109,7 +109,7 @@ The newest candles are always exact. The older ones only warm the indicator up. 
 
 An indicator is given every exact candle the platform keeps for its length, up to the counts in the table above: on `1d` that is up to 240 candles. It is not cut to the number of candles the reference lists as needed, and a longer window never makes the node ask for more.
 
-An indicator that carries its previous value forward, a recursive filter such as `ehlersGaussianFilter`, starts at the oldest candle it is given and runs forward to the newest. Its value is only as settled as the history behind it. With a period of 144 and 4 passes on `1d` candles, the filter's memory is longer than the 240 candles it can be given, so the oldest candles still pull on its newest value a little. A chart with years of history draws the same line slightly differently.
+An indicator that carries its previous value forward, a recursive filter such as `ehlersGaussianFilter`, starts at the oldest candle it is given and runs forward to the newest. Its value is only as settled as the history behind it. With a period of 144 and 4 passes on `1d` candles, the 240 candles it can be given are enough: all the candles before them would weigh less than a ten-millionth in its newest value, so a chart with years of history draws the same line.
 
 A recently listed asset has fewer candles than that, so its filter has settled less. Expect its first values to differ from the line the same filter draws once the asset has a full history, and treat an early signal on it with care. Setting `"exactOnly": true` does not change this, as it only refuses the approximate older candles described above.
 

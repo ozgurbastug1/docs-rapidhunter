@@ -4,7 +4,9 @@ Generated from the node's list of chart indicators.
 
 Every row is an indicator you can name in a [chart metric](027-chart-metrics.md). The indicator column is what you write in `"indicator"`. The settings column lists each setting with its default and the range a profile may give it in `"params"`, and a setting marked whole takes whole numbers only. The candles column is how many candles of the chosen length the indicator needs before it gives a value at its default settings, and changing a setting changes that count. The volume column says whether the indicator reads the volume of a candle, which is the pair's trading volume over the last 24 hours as it stood at that candle.
 
-Every indicator gives one output, `value`. A pattern gives 1 where it appears and 0 where it does not, and a few give -1 for the bearish form of a pattern.
+Every indicator gives the output `value`, and `mesaAdaptiveMovingAverage` also gives `fama`, the slower line that follows it. A pattern gives 1 where it appears and 0 where it does not, and a few give -1 for the bearish form of a pattern.
+
+`hullMovingAverage` and `exponentialHullMovingAverage` take their two inner lengths from `period`, as the Hull method does: half of it, and its square root, both rounded down.
 
 Most indicators work on any candle length. A few read the length itself:
 
@@ -47,7 +49,7 @@ Most indicators work on any candle length. A few read the length itself:
 | `ehlersTrendflex` | Ehlers Trendflex | period 20 (4 to 500, whole) | 100 | no |
 | `ehlersUltimateSmoother` | Ehlers Ultimate Smoother | period 20 (2 to 500, whole) | 40 | no |
 | `elasticVolumeWeightedMovingAverage` | Elastic Volume Weighted Moving Average | period 20 (1 to 500, whole) | 20 | yes |
-| `exponentialHullMovingAverage` | Exponential Hull Moving Average | period 20 (2 to 500, whole); halfPeriod 10 (1 to 500, whole); rootPeriod 4 (1 to 500, whole) | 60 | no |
+| `exponentialHullMovingAverage` | Exponential Hull Moving Average | period 20 (2 to 500, whole) | 60 | no |
 | `fibonacciMovingAverages` | Fibonacci Moving Averages | none | 300 | no |
 | `fractalAdaptiveMovingAverage` | Fractal Adaptive Moving Average | period 16 (2 to 500, whole) | 32 | no |
 | `gannHiloActivator` | Gann HiLo Activator | period 3 (1 to 500, whole) | 10 | no |
@@ -59,7 +61,7 @@ Most indicators work on any candle length. A few read the length itself:
 | `heikinAshiSmoothed` | Smoothed Heikin Ashi | smoothLength 10 (1 to 500, whole) | 40 | no |
 | `hilbertTransformTrendMode` | Hilbert Transform Trend vs Cycle Mode | alpha 0.07 (0.01 to 0.5); trendRun 15 (1 to 500, whole) | 150 | no |
 | `holtLinearTrend` | Holt Linear Trend Smoothing | alpha 0.2 (0.01 to 1); beta 0.1 (0.01 to 1) | 2 | no |
-| `hullMovingAverage` | Hull Moving Average | period 20 (2 to 500, whole); halfPeriod 10 (1 to 500, whole); rootPeriod 4 (1 to 500, whole) | 23 | no |
+| `hullMovingAverage` | Hull Moving Average | period 20 (2 to 500, whole) | 23 | no |
 | `inertiaIndicator` | Inertia | period 10 (2 to 500, whole); smooth 14 (2 to 500, whole) | 40 | no |
 | `kagiTrend` | Kagi Trend | reversal 0.04 (0.001 to 0.5) | 2 | no |
 | `kalmanFilterTrend` | Kalman Filter Trend Line | motionNoise 0.000001 (1e-7 to 0.00001); measureNoise 0.0001 (0.00001 to 0.001) | 2 | no |
@@ -79,7 +81,7 @@ Most indicators work on any candle length. A few read the length itself:
 | `nickRypockTrailingReverse` | Nick Rypock Trailing Reverse | distance 0.02 (0.002 to 0.2) | 10 | no |
 | `optimizedTrendTracker` | Optimized Trend Tracker | stopPercent 1.4 (0.1 to 10); cmoPeriod 9 (1 to 500, whole) | 30 | no |
 | `parabolicSar` | Parabolic SAR | step 0.02 (0.001 to 0.5); maxStep 0.2 (0.01 to 1) | 2 | no |
-| `piCycleTopIndicator` | Pi Cycle Top Indicator | shortCount 36 (1 to 500, whole); longCount 115 (1 to 500, whole) | 115 | no |
+| `piCycleTopIndicator` | Pi Cycle Top Indicator | shortCount 111 (1 to 500, whole); longCount 350 (1 to 500, whole) | 350 | no |
 | `pointAndFigureTrend` | Point and Figure Trend | boxFraction 0.01 (0.001 to 0.1); reversal 3 (1 to 500, whole) | 2 | no |
 | `polarizedFractalEfficiency` | Polarized Fractal Efficiency | period 10 (2 to 500, whole); smoothLength 5 (1 to 500, whole) | 40 | no |
 | `rSquared` | R-Squared | period 14 (2 to 500, whole) | 14 | no |
@@ -127,7 +129,7 @@ Most indicators work on any candle length. A few read the length itself:
 | `chandeForecastOscillator` | Chande Forecast Oscillator | span 14 (2 to 500, whole) | 14 | no |
 | `closeLocationValue` | Close Location Value | none | 1 | no |
 | `connorsRsi` | Connors RSI | shortPeriod 3 (1 to 500, whole); streakPeriod 2 (1 to 500, whole); rankLength 100 (1 to 500, whole) | 102 | no |
-| `coppockCurve` | Coppock Curve | longSpan 28 (1 to 500, whole); shortSpan 22 (1 to 500, whole); smoothing 20 (1 to 500, whole) | 48 | no |
+| `coppockCurve` | Coppock Curve | longSpan 14 (1 to 500, whole); shortSpan 11 (1 to 500, whole); smoothing 10 (1 to 500, whole) | 24 | no |
 | `crIndicator` | CR Energy Indicator | period 26 (1 to 500, whole) | 27 | no |
 | `cumulativeRsi` | Cumulative RSI | period 2 (1 to 500, whole) | 20 | no |
 | `decyclerOscillator` | Decycler Oscillator | fastCutoff 100 (2 to 500, whole); slowCutoff 125 (2 to 500, whole) | 250 | no |
@@ -278,7 +280,7 @@ Most indicators work on any candle length. A few read the length itself:
 | --- | --- | --- | ---: | --- |
 | `accumulationDistributionLine` | Accumulation/Distribution Line | lookback 20 (1 to 500, whole) | 22 | yes |
 | `anchoredVwap` | Anchored VWAP | lookback 50 (1 to 500, whole) | 50 | yes |
-| `chaikinMoneyFlow` | Chaikin Money Flow | windowSize 40 (1 to 500, whole) | 40 | yes |
+| `chaikinMoneyFlow` | Chaikin Money Flow | windowSize 20 (1 to 500, whole) | 20 | yes |
 | `chaikinOscillator` | Chaikin Oscillator | fastPeriod 3 (1 to 500, whole); slowPeriod 10 (1 to 500, whole) | 30 | yes |
 | `cumulativeVolumeDelta` | Cumulative Volume Delta | none | 2 | yes |
 | `easeOfMovement` | Ease of Movement | period 14 (1 to 500, whole) | 15 | yes |
@@ -464,7 +466,7 @@ Most indicators work on any candle length. A few read the length itself:
 | Indicator | Name | Settings | Candles | Volume |
 | --- | --- | --- | ---: | --- |
 | `chandeKrollStop` | Chande Kroll Stop | period 10 (2 to 500, whole); factor 1 (0.1 to 10); window 9 (1 to 500, whole) | 19 | no |
-| `doubleSevens` | Double 7s | averagePeriod 200 (2 to 500, whole); window 14 (1 to 500, whole) | 200 | no |
+| `doubleSevens` | Double 7s | averagePeriod 200 (2 to 500, whole); window 7 (1 to 500, whole) | 200 | no |
 | `dualThrust` | Dual Thrust | dayCount 4 (1 to 500, whole); upShare 0.5 (0.1 to 10); downShare 0.5 (0.1 to 10) | 5 | no |
 | `elderImpulseSystem` | Elder Impulse System | impulseLength 13 (2 to 500, whole); fastLength 12 (2 to 500, whole); slowLength 26 (2 to 500, whole); signalLength 9 (2 to 500, whole) | 80 | no |
 | `granvilleRules` | Granville's Eight Rules | averagePeriod 20 (2 to 500, whole) | 21 | no |

@@ -14,9 +14,9 @@ Birçok tüccarın çizdiği klasik kanalın üç parçası vardır:
 - **Bantlar**, orta çizginin bir aralık değerinin 1,414 katı kadar üstünde ve altındadır.
 - **Sinyal**, fiyatın bantlara ve orta çizgiye göre durumudur.
 
-Kılavuz iki sürüm sunar. Birincisi bugün yazılabilir; klasik kanaldan iki noktada ayrılır ve bunlar aşağıda belirtilmiştir. İkincisi tam olarak aynı kanaldır ve bir sonraki düğüm sürümüyle gelen bir ayara ihtiyaç duyar.
+Kılavuz iki sürüm sunar. Basit sürüm klasik kanaldan iki noktada ayrılır ve bunlar aşağıda belirtilmiştir. Tam sürüm, bir grafik metriğinin `source` alanı üzerinden her mumun diğer parçalarını okur.
 
-## Bugünkü sürüm
+## Basit sürüm
 
 Orta çizgi bir grafik metriğidir. Bantlar, platformun günlük mumlardaki 21 mumluk ortalama gerçek aralığını kullanır; bu, platformun zaten sunduğu aralık değeridir.
 
@@ -72,7 +72,7 @@ Orta çizgi bir grafik metriğidir. Bantlar, platformun günlük mumlardaki 21 m
 
 Klasik kanaldan farkları:
 
-- **Filtre kapanışı okur.** Klasik kanal filtreye en yüksek, en düşük ve kapanışın ortalamasını (HLC3) verir; grafik göstergesi ise yalnızca kapanışı okur.
+- **Filtre kapanışı okur.** Klasik kanal filtreye en yüksek, en düşük ve kapanışın ortalamasını (HLC3) verir; grafik göstergesi ise aksi belirtilmedikçe kapanışı okur.
 - **Aralık bir ortalama gerçek aralıktır.** Klasik kanal aynı filtreyi her mumun gerçek aralığı üzerinde çalıştırır. Platformun okuması bunun 21 mumluk ortalamasıdır; yakın bir akraba, ama aynı çizgi değil.
 
 İki parça da bilerek aynı borsaya ve aynı mum uzunluğuna sabitlenmiştir. `"venue": "current"`, filtrenin ve aralığın vault'unuzun kendi marketini okumasını sağlar; ikisinde de `1d`, ikisini aynı mumlarda tutar. Platform okumasında `interval` yazmazsanız okuma 5 dakikalık mumlarda alınır ve günlük mumlarda çizilen bir orta çizgi için bantlar çok dar olurdu.
@@ -81,7 +81,7 @@ Orta çizgi, uzun belleği olan bir göstergenin geçmişine ihtiyaç duyar. Bkz
 
 ## Tam sürüm
 
-> **Bu sürüm bir sonraki düğüm sürümüyle gelir.** Grafik göstergelerinde henüz olmayan bir `source` alanını kullanır. Daha eski bir düğüm onu adlandıran profili reddeder; bu yüzden düğümünüz güncellenene kadar bugünkü sürümü kullanın.
+> **Bu sürüm bir grafik metriğinin `source` alanını kullanır.** Henüz güncel olmayan bir düğümde alan bulunmayabilir ve düğüm onu adlandıran profili reddeder; bu yüzden düğümünüz güncellenene kadar basit sürümü kullanın.
 
 `source` alanı, bir göstergenin mumun hangi serisini okuyacağını söyler. Yalnızca kapanışı okuyan bir gösterge bunun yerine `open`, `high`, `low`, `hl2`, `hlc3`, `ohlc4`, `trueRange` ya da `volume` okuyabilir. `source` ile aynı filtre `hlc3`'ü ya da her mumun `trueRange` değerini okuyabilir. Böylece klasik kanal tam olarak yazılır: orta çizgi HLC3 üzerinde filtredir, aralık aynı filtrenin gerçek aralık üzerindeki halidir ve bantlar orta çizgiden 1,414 aralık uzakta durur.
 
@@ -113,7 +113,7 @@ Orta çizgi, uzun belleği olan bir göstergenin geçmişine ihtiyaç duyar. Bkz
 }
 ```
 
-Durumlar bugünkü sürümdekilerle aynıdır. Yazmadığınız bir `source` kapanıştır; bu yüzden `source`'tan önce yazılmış profiller değerlerini korur.
+Durumlar basit sürümdekilerle aynıdır. Yazmadığınız bir `source` kapanıştır; bu yüzden `source`'tan önce yazılmış profiller değerlerini korur.
 
 ## Ayrıntılı inceleme
 
@@ -135,7 +135,7 @@ Durumlar bugünkü sürümdekilerle aynıdır. Yazmadığınız bir `source` kap
 
 - **Hiçbir şey alınmıyor** - kanal varlık için çok geniş. `bandFactor` değerini düşürün ya da `gcRange` okumasının `1d` mumlarda okunduğunu kontrol edin.
 - **Bantlar çok dar görünüyor** - platform okumasında `interval` yok, bu yüzden 5 dakikalık mumlarda alınıyor. Onu `1d`'ye sabitleyin.
-- **Profil `source`'u anarak reddediliyor** - düğümünüzde alan henüz yok. Bugünkü sürümü kullanın.
+- **Profil `source`'u anarak reddediliyor** - düğümünüzde alan henüz yok. Güncellenene kadar basit sürümü kullanın.
 - **Profil, göstergenin `source` almadığını söyleyerek reddediliyor** - o gösterge her mumun diğer parçalarını kendisi okur. Yalnızca kapanışı okuyan bir gösterge `source` alır.
 
 ## Sırada ne var

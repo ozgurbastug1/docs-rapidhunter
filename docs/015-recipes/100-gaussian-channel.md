@@ -14,9 +14,9 @@ The classic channel, as many traders draw it, has three parts:
 - **The bands** sit 1.414 times a range value above and below the center line.
 - **The signal** is the price against the bands and the center line.
 
-The manual offers two versions. The first can be written today, and it differs from the classic channel in two ways, stated below. The second is the exact one, and it needs a setting that arrives with the next node release.
+The manual offers two versions. The simple one differs from the classic channel in two ways, stated below. The exact one reads other parts of each candle through the `source` field of a chart metric.
 
-## Today's version
+## The simple version
 
 The center line is a chart metric. The bands use the platform's 21-candle average true range on daily candles, which is the range value the platform already serves.
 
@@ -72,7 +72,7 @@ The center line is a chart metric. The bands use the platform's 21-candle averag
 
 What differs from the classic channel:
 
-- **The filter reads the close.** The classic channel feeds the filter the average of high, low and close (HLC3), and the chart indicator reads the close only.
+- **The filter reads the close.** The classic channel feeds the filter the average of high, low and close (HLC3), and a chart indicator reads the close unless told otherwise.
 - **The range is an average true range.** The classic channel runs the same filter over the true range of each candle. The platform's reading is a 21-candle average of it, which is a close cousin and not the same line.
 
 Both pieces are pinned to the same venue and the same candle length on purpose. `"venue": "current"` makes the filter and the range read your vault's own market, and `1d` on both keeps the two on the same candles. Leave `interval` out of the platform reading and it is taken on 5-minute candles, so the bands would be far too narrow for a center line drawn on daily candles.
@@ -81,7 +81,7 @@ The center line needs the history of an indicator with a long memory. See [How m
 
 ## The exact version
 
-> **This version arrives with the next node release.** It uses the `source` field of a chart metric, which older nodes do not have. A profile that names it is refused by an older node, so use today's version until your node is updated.
+> **This version uses the `source` field of a chart metric.** A node that is not up to date yet may not have the field and refuses a profile that names it, so use the simple version until your node is updated.
 
 The `source` field says which series of the candle an indicator reads. An indicator that reads the close alone can read `open`, `high`, `low`, `hl2`, `hlc3`, `ohlc4`, `trueRange` or `volume` instead. With `source` the same filter can read `hlc3`, or the `trueRange` of each candle. The classic channel then becomes exact: the center line is the filter over HLC3, the range is the same filter over the true range, and the bands sit 1.414 ranges from the center line.
 
@@ -113,7 +113,7 @@ The `source` field says which series of the candle an indicator reads. An indica
 }
 ```
 
-The states are the same as in today's version. A `source` you leave out is the close, so profiles written before the setting keep their values.
+The states are the same as in the simple version. A `source` you leave out is the close, so profiles written before the setting keep their values.
 
 ## Walkthrough
 
@@ -135,7 +135,7 @@ The states are the same as in today's version. A `source` you leave out is the c
 
 - **Nothing is ever bought** - the channel is too wide for the asset. Lower `bandFactor`, or check that `gcRange` reads on `1d` candles.
 - **The bands look far too narrow** - the platform reading has no `interval`, so it is taken on 5-minute candles. Pin it to `1d`.
-- **The profile is refused, naming `source`** - your node does not have the field yet. Use today's version.
+- **The profile is refused, naming `source`** - your node does not have the field yet. Use the simple version until it is updated.
 - **The profile is refused, saying the indicator takes no source** - that indicator reads other parts of each candle itself. Only an indicator reading the close alone takes a `source`.
 
 ## Where to go next

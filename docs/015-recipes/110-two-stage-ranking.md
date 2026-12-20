@@ -186,7 +186,7 @@ Here the liquidity is a [chart metric](../040-metrics/027-chart-metrics.md), and
 **What it gives up.**
 
 - **The second stage is "the first that qualify", not a strict rank.** The three held assets are the first to pass the momentum check, not the three strongest of the five.
-- **The liquidity is a mean, not a median.** `volumeMovingAverage` averages the daily volume, so one very large day lifts it. A median needs the `source` field that arrives with the next node release.
+- **The liquidity is a mean, not a median.** `volumeMovingAverage` averages the daily volume, so one very large day lifts it. For a median, read `movingMedian` with `"source": "volume"` instead, its length set by `windowSize`.
 - **The volume is the pair's 24-hour volume as it stood at each daily candle**, as described in [Volume](../040-metrics/027-chart-metrics.md#volume).
 
 ## Which one to use

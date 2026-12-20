@@ -4,7 +4,9 @@ Düğümün grafik göstergeleri listesinden üretilmiştir.
 
 Her satır, bir [grafik metriğinde](027-chart-metrics.md) adlandırabileceğiniz bir göstergedir. Gösterge sütunu, `"indicator"` içine yazdığınız şeydir. Ayarlar sütunu her ayarı, varsayılanını ve bir profilin `"params"` içinde ona verebileceği aralığı listeler. Tam sayı işaretli bir ayar yalnızca tam sayı alır. Mum sütunu, göstergenin bir değer vermeden önce seçilen uzunlukta varsayılan ayarlarında kaç muma ihtiyaç duyduğunu gösterir; bir ayarı değiştirmek bu sayıyı değiştirir. Hacim sütunu, göstergenin bir mumun hacmini okuyup okumadığını söyler. Bu hacim, çiftin o mumdaki haliyle son 24 saatlik işlem hacmidir.
 
-Her gösterge tek bir çıktı verir: `value`. Bir formasyon göründüğü yerde 1, görünmediği yerde 0 verir. Birkaçı formasyonun düşüş biçimi için -1 verir.
+Her gösterge `value` çıktısını verir, `mesaAdaptiveMovingAverage` ayrıca onu izleyen daha yavaş çizgi olan `fama` çıktısını da verir. Bir formasyon göründüğü yerde 1, görünmediği yerde 0 verir. Birkaçı formasyonun düşüş biçimi için -1 verir.
+
+`hullMovingAverage` ve `exponentialHullMovingAverage`, Hull yönteminin yaptığı gibi iki iç uzunluğunu `period` değerinden alır: yarısı ve karekökü, ikisi de aşağı yuvarlanarak.
 
 Çoğu gösterge her mum uzunluğunda işler. Birkaçı uzunluğun kendisini okur:
 
@@ -47,7 +49,7 @@ Her gösterge tek bir çıktı verir: `value`. Bir formasyon göründüğü yerd
 | `ehlersTrendflex` | Ehlers Trendflex | period 20 (4 ile 500 arası, tam sayı) | 100 | hayır |
 | `ehlersUltimateSmoother` | Ehlers Ultimate Smoother | period 20 (2 ile 500 arası, tam sayı) | 40 | hayır |
 | `elasticVolumeWeightedMovingAverage` | Elastic Volume Weighted Moving Average | period 20 (1 ile 500 arası, tam sayı) | 20 | evet |
-| `exponentialHullMovingAverage` | Exponential Hull Moving Average | period 20 (2 ile 500 arası, tam sayı); halfPeriod 10 (1 ile 500 arası, tam sayı); rootPeriod 4 (1 ile 500 arası, tam sayı) | 60 | hayır |
+| `exponentialHullMovingAverage` | Exponential Hull Moving Average | period 20 (2 ile 500 arası, tam sayı) | 60 | hayır |
 | `fibonacciMovingAverages` | Fibonacci Moving Averages | yok | 300 | hayır |
 | `fractalAdaptiveMovingAverage` | Fractal Adaptive Moving Average | period 16 (2 ile 500 arası, tam sayı) | 32 | hayır |
 | `gannHiloActivator` | Gann HiLo Activator | period 3 (1 ile 500 arası, tam sayı) | 10 | hayır |
@@ -59,7 +61,7 @@ Her gösterge tek bir çıktı verir: `value`. Bir formasyon göründüğü yerd
 | `heikinAshiSmoothed` | Smoothed Heikin Ashi | smoothLength 10 (1 ile 500 arası, tam sayı) | 40 | hayır |
 | `hilbertTransformTrendMode` | Hilbert Transform Trend vs Cycle Mode | alpha 0.07 (0.01 ile 0.5 arası); trendRun 15 (1 ile 500 arası, tam sayı) | 150 | hayır |
 | `holtLinearTrend` | Holt Linear Trend Smoothing | alpha 0.2 (0.01 ile 1 arası); beta 0.1 (0.01 ile 1 arası) | 2 | hayır |
-| `hullMovingAverage` | Hull Moving Average | period 20 (2 ile 500 arası, tam sayı); halfPeriod 10 (1 ile 500 arası, tam sayı); rootPeriod 4 (1 ile 500 arası, tam sayı) | 23 | hayır |
+| `hullMovingAverage` | Hull Moving Average | period 20 (2 ile 500 arası, tam sayı) | 23 | hayır |
 | `inertiaIndicator` | Inertia | period 10 (2 ile 500 arası, tam sayı); smooth 14 (2 ile 500 arası, tam sayı) | 40 | hayır |
 | `kagiTrend` | Kagi Trend | reversal 0.04 (0.001 ile 0.5 arası) | 2 | hayır |
 | `kalmanFilterTrend` | Kalman Filter Trend Line | motionNoise 0.000001 (1e-7 ile 0.00001 arası); measureNoise 0.0001 (0.00001 ile 0.001 arası) | 2 | hayır |
@@ -79,7 +81,7 @@ Her gösterge tek bir çıktı verir: `value`. Bir formasyon göründüğü yerd
 | `nickRypockTrailingReverse` | Nick Rypock Trailing Reverse | distance 0.02 (0.002 ile 0.2 arası) | 10 | hayır |
 | `optimizedTrendTracker` | Optimized Trend Tracker | stopPercent 1.4 (0.1 ile 10 arası); cmoPeriod 9 (1 ile 500 arası, tam sayı) | 30 | hayır |
 | `parabolicSar` | Parabolic SAR | step 0.02 (0.001 ile 0.5 arası); maxStep 0.2 (0.01 ile 1 arası) | 2 | hayır |
-| `piCycleTopIndicator` | Pi Cycle Top Indicator | shortCount 36 (1 ile 500 arası, tam sayı); longCount 115 (1 ile 500 arası, tam sayı) | 115 | hayır |
+| `piCycleTopIndicator` | Pi Cycle Top Indicator | shortCount 111 (1 ile 500 arası, tam sayı); longCount 350 (1 ile 500 arası, tam sayı) | 350 | hayır |
 | `pointAndFigureTrend` | Point and Figure Trend | boxFraction 0.01 (0.001 ile 0.1 arası); reversal 3 (1 ile 500 arası, tam sayı) | 2 | hayır |
 | `polarizedFractalEfficiency` | Polarized Fractal Efficiency | period 10 (2 ile 500 arası, tam sayı); smoothLength 5 (1 ile 500 arası, tam sayı) | 40 | hayır |
 | `rSquared` | R-Squared | period 14 (2 ile 500 arası, tam sayı) | 14 | hayır |
@@ -127,7 +129,7 @@ Her gösterge tek bir çıktı verir: `value`. Bir formasyon göründüğü yerd
 | `chandeForecastOscillator` | Chande Forecast Oscillator | span 14 (2 ile 500 arası, tam sayı) | 14 | hayır |
 | `closeLocationValue` | Close Location Value | yok | 1 | hayır |
 | `connorsRsi` | Connors RSI | shortPeriod 3 (1 ile 500 arası, tam sayı); streakPeriod 2 (1 ile 500 arası, tam sayı); rankLength 100 (1 ile 500 arası, tam sayı) | 102 | hayır |
-| `coppockCurve` | Coppock Curve | longSpan 28 (1 ile 500 arası, tam sayı); shortSpan 22 (1 ile 500 arası, tam sayı); smoothing 20 (1 ile 500 arası, tam sayı) | 48 | hayır |
+| `coppockCurve` | Coppock Curve | longSpan 14 (1 ile 500 arası, tam sayı); shortSpan 11 (1 ile 500 arası, tam sayı); smoothing 10 (1 ile 500 arası, tam sayı) | 24 | hayır |
 | `crIndicator` | CR Energy Indicator | period 26 (1 ile 500 arası, tam sayı) | 27 | hayır |
 | `cumulativeRsi` | Cumulative RSI | period 2 (1 ile 500 arası, tam sayı) | 20 | hayır |
 | `decyclerOscillator` | Decycler Oscillator | fastCutoff 100 (2 ile 500 arası, tam sayı); slowCutoff 125 (2 ile 500 arası, tam sayı) | 250 | hayır |
@@ -278,7 +280,7 @@ Her gösterge tek bir çıktı verir: `value`. Bir formasyon göründüğü yerd
 | --- | --- | --- | ---: | --- |
 | `accumulationDistributionLine` | Accumulation/Distribution Line | lookback 20 (1 ile 500 arası, tam sayı) | 22 | evet |
 | `anchoredVwap` | Anchored VWAP | lookback 50 (1 ile 500 arası, tam sayı) | 50 | evet |
-| `chaikinMoneyFlow` | Chaikin Money Flow | windowSize 40 (1 ile 500 arası, tam sayı) | 40 | evet |
+| `chaikinMoneyFlow` | Chaikin Money Flow | windowSize 20 (1 ile 500 arası, tam sayı) | 20 | evet |
 | `chaikinOscillator` | Chaikin Oscillator | fastPeriod 3 (1 ile 500 arası, tam sayı); slowPeriod 10 (1 ile 500 arası, tam sayı) | 30 | evet |
 | `cumulativeVolumeDelta` | Cumulative Volume Delta | yok | 2 | evet |
 | `easeOfMovement` | Ease of Movement | period 14 (1 ile 500 arası, tam sayı) | 15 | evet |
@@ -464,7 +466,7 @@ Her gösterge tek bir çıktı verir: `value`. Bir formasyon göründüğü yerd
 | Gösterge | Ad | Ayarlar | Mum | Hacim |
 | --- | --- | --- | ---: | --- |
 | `chandeKrollStop` | Chande Kroll Stop | period 10 (2 ile 500 arası, tam sayı); factor 1 (0.1 ile 10 arası); window 9 (1 ile 500 arası, tam sayı) | 19 | hayır |
-| `doubleSevens` | Double 7s | averagePeriod 200 (2 ile 500 arası, tam sayı); window 14 (1 ile 500 arası, tam sayı) | 200 | hayır |
+| `doubleSevens` | Double 7s | averagePeriod 200 (2 ile 500 arası, tam sayı); window 7 (1 ile 500 arası, tam sayı) | 200 | hayır |
 | `dualThrust` | Dual Thrust | dayCount 4 (1 ile 500 arası, tam sayı); upShare 0.5 (0.1 ile 10 arası); downShare 0.5 (0.1 ile 10 arası) | 5 | hayır |
 | `elderImpulseSystem` | Elder Impulse System | impulseLength 13 (2 ile 500 arası, tam sayı); fastLength 12 (2 ile 500 arası, tam sayı); slowLength 26 (2 ile 500 arası, tam sayı); signalLength 9 (2 ile 500 arası, tam sayı) | 80 | hayır |
 | `granvilleRules` | Granville's Eight Rules | averagePeriod 20 (2 ile 500 arası, tam sayı) | 21 | hayır |
