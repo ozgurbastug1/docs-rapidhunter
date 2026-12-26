@@ -28,9 +28,9 @@ Hiçbir şey tanımlamazsanız profil **tek-varsayılan-vault** modunda çalış
       "default": true,            // tam olarak bir alias varsayılandır ("route.vault" atlandığında kullanılır)
       "include": ["binance"],     // bu alias'ın eşleşebileceği bağlı borsalar: herhangi biri için "*", ya da kısa adların listesi
       "exclude": [],              // hariç tutulacak borsalar (metin veya dizi); "include" ile örtüşmemeli
-      "matchAuto": true,          // zorunlu, ama henüz uygulanmaz ("Vault'lar arasında sembol eşleştirme"ye bakın)
-      "matchManual": false,       // zorunlu, ama henüz uygulanmaz
-      "tolerancePercentage": 1.0, // zorunlu, 0 ile 500 arası, ama henüz uygulanmaz
+      "matchAuto": true,          // zorunlu: platformun bildiği adları kullanır ("Vault'lar arasında sembol eşleştirme"ye bakın)
+      "matchManual": false,       // zorunlu: "symbolMatchings" altındaki haritaları kullanır
+      "tolerancePercentage": 1.0, // zorunlu, 0 ile 500 arası: bir coin'in iki fiyatı ne kadar ayrı olabilir
       "requires": {               // isteğe bağlı yetenek geçidi (aşağıya bakın)
         "capSpot": true,
         "capMarginCross": true
@@ -54,34 +54,50 @@ Bir alias içinde şu alanlar **zorunludur**: `default`, `include`, `exclude`, `
 | Alan | Anlamı |
 | --- | --- |
 | `default` | Boolean. Tam olarak **bir** alias `true` olmalıdır. `route`'unda bir vault adlandırmayan bloklar bunu kullanır. |
-| `include` | `"*"` (bağlı herhangi bir borsa/zincir) veya mekân kısa adlarından oluşan bir dizi (örn. `["binance","okx"]`). Alias bu kümeden bağlı bir vault'a eşleşir. |
+| `include` | `"*"` (bağlı herhangi bir borsa/zincir) veya mekân kısa adlarından oluşan bir dizi (örn. `["binance","okx"]`), ya da bir mekânın birden çok bağlantısı varsa `binance-futures-usdtm` gibi bağlantı kısa adları. Alias bu kümeden bağlı bir vault'a eşleşir. |
 | `exclude` | Hariç tutulacak bir kısa ad veya dizi. Bir girdi hem `include` hem de `exclude` içinde yer alamaz. |
-| `matchAuto` / `matchManual` | Boolean'lar; aynı varlığın vault'lar arasında nasıl tanınacağını söylemeleri amaçlanır: sembolüyle ya da açık haritalarla. Profil yüklenirken okunur ve denetlenir, ama henüz uygulanmaz (sonraki bölüm). |
-| `tolerancePercentage` | `0` ile `500` arası; iki mekânın emir defteri aynı varlık olarak ele alındığında izin verilen fiyat farkı olması amaçlanır. Profil yüklenirken okunur ve denetlenir, ama henüz uygulanmaz. |
+| `matchAuto` / `matchManual` | Aynı varlığın bu vault'ta nasıl tanınacağını söyleyen boolean'lar: platformun bildiği adlarla ve kendi haritalarınızla (sonraki bölüm). |
+| `tolerancePercentage` | `0` ile `500` arası; farklı adlı iki varlığın aynı sayılmamasından önce izin verilen fiyat farkı (sonraki bölüm). |
 | `requires` | İsteğe bağlı yetenek geçidi, başlangıçta doğrulanır (aşağıda). |
 
 **Vault'lar alias'ları nasıl alır.** Strateji başladığında bağlı vault'ları alias'larla bire bir eşleştirilir. `include` içinde platformlarını sayan alias'lar önce eşleştirilir, ardından her platforma açık alias'lar (`"*"`); böylece açık bir alias, adlandırılmış birinin ihtiyaç duyduğu bir vault'u alamaz. Her vault tek bir alias alır ve vault'lar sabit bir sırayla, önce platforma sonra vault kimliğine göre alınır; dolayısıyla her başlatmada aynı vault'lar aynı alias'ları alır. Bağlı her vault bir alias almak zorundadır, yoksa strateji "Failed to match vault aliases in profile to actual attached vaults" ile durur.
 
 ### Vault'lar arasında sembol eşleştirme
 
-Bir profil iki borsayı kapsadığında, "buradaki BTC" ile "oradaki BTC" aynı varlık olmalıdır. `matchAuto`'nun aynı sembolleri otomatik olarak eşleştirmesi, mekânların bir ticker üzerinde anlaşamadığı yerde (örn. `BTC` ve `XBT`) ise `matchManual: true`'nun açık bir haritayı uygulaması amaçlanır:
+Bir profil iki borsayı kapsadığında, "buradaki BTC" ile "oradaki BTC" aynı varlık olmalıdır. Strateji her varlığı **varsayılan vault'unun** adlandırdığı gibi adlandırır ve diğer vault'ların onun için kullandığı adı şu sırayla bulur:
+
+1. **Sizin haritanız** (`matchManual: true`): `symbolMatchings` altına yazdığınız çiftler. Bunlar diğer her şeyin önüne geçer.
+2. **Platformun bildiği adlar** (`matchAuto: true`): platform, bir mekânın adlarının çoğunun hangi coin'i anlattığını bilir; örneğin Bitcoin için `XBT` ya da bin PEPE için `1000PEPE`. Bu adları stratejiyle birlikte gönderir. Platformun sonradan öğrendiği ya da düzelttiği bir ad, çalışan bir stratejiye bir sonraki yeniden yapılandırmayla ulaşır.
+3. **Aynı yazım**, buna karşı çıkan bir bilgi olmadıkça. Platform `HOT` ticker'ının bir borsada bir coin, diğerinde başka bir coin olduğunu biliyorsa ikisi asla birleşmez.
 
 ```jsonc
 "vaults": {
   "aliases": { /* … yukarıdaki gibi … */ },
   "symbolMatchings": [
     {
-      "from": "binance",          // kaynak mekân kısa adı
-      "to":   "kraken",           // hedef mekân kısa adı
+      "from": "binance",          // bir mekânın kısa adı
+      "to":   "kraken",           // diğer mekânın kısa adı
       "maps": { "BTC": "XBT" }    // bire bir sembol yeniden eşlemeleri (her iki yön de türetilir)
     }
   ]
 }
 ```
 
-`symbolMatchings` isteğe bağlı bir dizidir; her girdi bir kaynak ve bir hedef mekân adlandırır ve sembollerini bire bir eşler.
+`symbolMatchings` isteğe bağlı bir dizidir; her girdi iki mekânı, hangi sırayla olursa olsun, adlandırır ve sembollerini bire bir eşler. Aynı sembolün iki taraftan birinde iki kez yazılması profil yüklenirken reddedilir. `matchAuto`, `matchManual` ve `tolerancePercentage`, *diğer* vault'un, yani varsayılan olmayanın alias'ından alınır.
 
-**Bunların hiçbiri henüz uygulanmaz.** Anahtarlar ve haritalar profil yüklenirken okunur ve denetlenir, sonrasında hiçbir şey onları kullanmaz: başka bir vault'taki bir okuma varlığı aynı adla okur ve kote edildiği marketi [Hedef Vault](../040-metrics/030-derived-metrics.md#hedef-vault) bölümünün anlattığı gibi seçer. Mekânlar bir varlığı farklı yazıyorsa, diğer vault'taki okumayı `targetAsset` ile o mekânın verdiği ada sabitleyin.
+**Ne işe yarar.** Varsayılan vault `primary` 1 BTC, `second` vault'u ise 0,5 XBT tutuyor olsun:
+
+- **Tek toplam.** Strateji 1,5 BTC tutar. Toplamları, bütçesi ve puanı iki vault'u birlikte sayar ve XBT adında ayrı bir varlık ortaya çıkmaz.
+- **Okumalar.** `second`'a sabitlenmiş `balance.total`, BTC için 0,5 okur; `marketSummary.lastPrice` ise oradaki XBT marketini okur. Yalnızca farklı yazılan bir coin için artık `targetAsset` yazmanız gerekmez. Yazdığınız bir `targetAsset`, diğer vault'un kendi sözcüğü sayılır ve asla çevrilmez.
+- **Emirler.** `"targetVault": "second"` yazan bir emir dağılımı, XBT marketinde alır ve satar.
+
+**Binlik sayan adlar.** Bir mekân `1000PEPE` işlem görüyorsa, bu adın bir birimi bin PEPE'dir. Okumalar PEPE başına verilir: oradaki `0.012` fiyatı `0.000012` okunur, 200'lük bir bakiye 200.000 okunur. Emir ters yönde gider: fiyatı ve miktarı mekânın birimlerine geri çevrilir ve onun adımlarına yuvarlanır. Yalnızca varlıktan başka birimlerle sayan bir vadeli kontrata verilen emir, bunu söyleyen bir mesajla reddedilir.
+
+**Fiyat kontrolü.** Çevrilmiş bir ad kullanılmadan önce iki vault'taki son fiyatlar karşılaştırılır; binlik bir ad önce tek coin'e indirgenir. `"tolerancePercentage": 2` ile fiyatlar arasında %2 fark olabilir. Bundan uzak bir ad aynı coin sayılmaz: toplama katılmaz, ona emir gitmez ve strateji bunu size bir kez söyler. Birkaç saniyede bir yeniden bakılır ve fiyatlar buluşur buluşmaz kullanılır. Bir kez buluştuktan sonra açılan bir fark piyasanın kendi farkıdır ve coin'i yeniden ayırmaz. İki fiyattan biri bilinmediği sürece ad kullanılır.
+
+**Ad bulunamadığında.** Diğer vault'ta varlığa ait olduğu bilinen bir ad yoksa, oradaki okumaları bilinmez kalır ve oraya verilen bir emir, varlığı ve vault'u adıyla söyleyen bir mesajla reddedilir. Hangi adın kastedildiğini stratejiye söylemek için çifti `symbolMatchings` altına ekleyin. Yalnızca yazıma ve kendi haritalarınıza göre gitmek için `matchAuto`'yu `false` yapın.
+
+`markets` içindeki para birimleri de aynı adları izler: portföy varlığı `TRY`, mekânı ona `TL` diyen bir vault'ta `TL`'dir.
 
 ## Yetenekler — `requires` geçidi
 

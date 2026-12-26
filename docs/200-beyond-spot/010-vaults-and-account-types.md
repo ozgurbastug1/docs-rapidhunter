@@ -28,9 +28,9 @@ If you declare nothing, the profile runs in **single-default-vault** mode: the o
       "default": true,            // exactly one alias is the default (used when a block omits "route.vault")
       "include": ["binance"],     // which attached exchanges this alias may match: "*" for any, or a list of shortnames
       "exclude": [],              // exchanges to exclude (string or array); must not overlap "include"
-      "matchAuto": true,          // required, but not applied yet (see "Matching symbols across vaults")
-      "matchManual": false,       // required, but not applied yet
-      "tolerancePercentage": 1.0, // required, 0 to 500, but not applied yet
+      "matchAuto": true,          // required: use the names the platform knows (see "Matching symbols across vaults")
+      "matchManual": false,       // required: use the maps under "symbolMatchings"
+      "tolerancePercentage": 1.0, // required, 0 to 500: how far two prices of one coin may lie apart
       "requires": {               // optional capability gate (see below)
         "capSpot": true,
         "capMarginCross": true
@@ -54,34 +54,50 @@ Inside an alias, these fields are **required**: `default`, `include`, `exclude`,
 | Field | Meaning |
 | --- | --- |
 | `default` | Boolean. Exactly **one** alias must be `true`. Blocks that don't name a vault in their `route` use this one. |
-| `include` | `"*"` (any attached exchange/chain) or an array of venue shortnames (e.g. `["binance","okx"]`). The alias matches an attached vault from this set. |
+| `include` | `"*"` (any attached exchange/chain) or an array of venue shortnames (e.g. `["binance","okx"]`), or of connection shortnames such as `binance-futures-usdtm` where a venue has several. The alias matches an attached vault from this set. |
 | `exclude` | A shortname or array to exclude. An entry cannot appear in both `include` and `exclude`. |
-| `matchAuto` / `matchManual` | Booleans, meant to say how the same asset is recognised across vaults: by its symbol, or through explicit maps. Read and checked when the profile loads, but not applied yet (next section). |
-| `tolerancePercentage` | `0` to `500`, meant as the price gap allowed when two venues' books are treated as the same asset. Read and checked when the profile loads, but not applied yet. |
+| `matchAuto` / `matchManual` | Booleans saying how the same asset is recognised on this vault: by the names the platform knows, and through your own maps (next section). |
+| `tolerancePercentage` | `0` to `500`, the price gap allowed before two differently named assets are not taken for the same one (next section). |
 | `requires` | Optional capability gate, validated at startup (below). |
 
 **How vaults take aliases.** When the strategy starts, its attached vaults are matched to the aliases one to one. Aliases that list their venues in `include` are matched first, then aliases open to any venue (`"*"`), so an open alias cannot take a vault that a named one needs. Each vault takes one alias, and the vaults are taken in a fixed order, by venue and then by vault id, so the same vaults take the same aliases on every start. Every attached vault has to take an alias, or the strategy stops with "Failed to match vault aliases in profile to actual attached vaults".
 
 ### Matching symbols across vaults
 
-When a profile spans two exchanges, "BTC here" and "BTC there" have to be the same asset. `matchAuto` is meant to pair identical symbols automatically, and where venues disagree on a ticker (e.g. `BTC` vs `XBT`), `matchManual: true` is meant to apply an explicit map:
+When a profile spans two exchanges, "BTC here" and "BTC there" have to be the same asset. The strategy names every asset as its **default vault** does, and finds the name each other vault uses for it, in this order:
+
+1. **Your own map** (`matchManual: true`): the pairs you write under `symbolMatchings`. They win over everything else.
+2. **The platform's names** (`matchAuto: true`): the platform knows which coin many of a venue's names stand for, such as `XBT` for Bitcoin or `1000PEPE` for a thousand PEPE, and sends them with the strategy. A name the platform learns or corrects later reaches a running strategy with its next reconfigure.
+3. **The same spelling**, as long as nothing says otherwise. Where the platform knows that the ticker `HOT` is one coin on one exchange and another coin on the other, the two never meet.
 
 ```jsonc
 "vaults": {
   "aliases": { /* … as above … */ },
   "symbolMatchings": [
     {
-      "from": "binance",          // source venue shortname
-      "to":   "kraken",           // destination venue shortname
+      "from": "binance",          // one venue's shortname
+      "to":   "kraken",           // the other venue's shortname
       "maps": { "BTC": "XBT" }    // one-to-one symbol remaps (both directions are derived)
     }
   ]
 }
 ```
 
-`symbolMatchings` is an optional array; each entry names a source and a destination venue and maps their symbols one to one.
+`symbolMatchings` is an optional array; each entry names two venues, in either order, and maps their symbols one to one. The same symbol written twice on either side is refused when the profile loads. `matchAuto`, `matchManual` and `tolerancePercentage` are taken from the alias of the *other* vault, the one that is not the default.
 
-**None of this is applied yet.** The keys and the maps are read and checked when the profile loads, and nothing uses them afterwards: a reading on another vault reads the asset by the same name, and picks the market it quotes in as [Target Vault](../040-metrics/030-derived-metrics.md#target-vault) describes. Where venues spell an asset differently, pin the reading on the other vault to that venue's name with `targetAsset`.
+**What it does.** Say the default vault `primary` holds 1 BTC and the vault `second` holds 0.5 XBT:
+
+- **One total.** The strategy holds 1.5 BTC. Its totals, its budget and its score count both vaults together, and no separate asset named XBT appears.
+- **Readings.** `balance.total` pinned to `second` reads 0.5 for BTC, and `marketSummary.lastPrice` reads the XBT market there. You no longer need `targetAsset` for a coin that is only spelled differently. A `targetAsset` you do write is taken as the other vault's own word and never translated.
+- **Orders.** An order distribution with `"targetVault": "second"` buys and sells in the XBT market.
+
+**Names that count in thousands.** Where a venue trades `1000PEPE`, one unit of that name is a thousand PEPE. Readings are given per PEPE: a price of `0.012` there reads `0.000012`, and a balance of 200 reads 200,000. An order goes the other way: its price and quantity are put back into the venue's units and rounded to its steps. Only an order on a futures contract that counts in other units than the asset is refused, with a message saying so.
+
+**The price check.** Before a translated name is used, the last prices on both vaults are compared, a thousandfold name first brought to one coin. With `"tolerancePercentage": 2` they may lie 2% apart. A name further off is not taken for the same coin: it is left out of the total, no order goes to it, and the strategy tells you once. It is looked at again every few seconds, and used as soon as the prices meet. Once they have met, a gap that opens later is the market's own, and does not part the coin again. While one of the two prices is unknown, the name is used.
+
+**When a name is missing.** If the other vault has no name known to be the asset, readings of it there are unknown, and an order there is refused with a message naming the asset and the vault. Add the pair under `symbolMatchings` to tell the strategy which name is meant. To go by spelling and your own maps alone, set `matchAuto` to `false`.
+
+The currencies in `markets` follow the same names: a portfolio asset `TRY` is `TL` on a vault whose venue calls it that.
 
 ## Capabilities — the `requires` gate
 
