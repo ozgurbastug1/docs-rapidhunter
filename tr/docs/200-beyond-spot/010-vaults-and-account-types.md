@@ -97,6 +97,8 @@ Bir profil iki borsayı kapsadığında, "buradaki BTC" ile "oradaki BTC" aynı 
 
 **Ad bulunamadığında.** Diğer vault'ta varlığa ait olduğu bilinen bir ad yoksa, oradaki okumaları bilinmez kalır ve oraya verilen bir emir, varlığı ve vault'u adıyla söyleyen bir mesajla reddedilir. Hangi adın kastedildiğini stratejiye söylemek için çifti `symbolMatchings` altına ekleyin. Yalnızca yazıma ve kendi haritalarınıza göre gitmek için `matchAuto`'yu `false` yapın.
 
+Varsayılan vault'unuzun kendi başına bir coin olarak işlem gördüğü bir ad, başka bir coin yerine asla kullanılmaz: orada hem `SATS` hem `1000SATS` listeleniyorsa, başka bir vault'un `1000SATS` adı `1000SATS` olarak izlenir ve `SATS` için orada ad olmaz.
+
 `markets` içindeki para birimleri de aynı adları izler: portföy varlığı `TRY`, mekânı ona `TL` diyen bir vault'ta `TL`'dir.
 
 ## Yetenekler — `requires` geçidi
