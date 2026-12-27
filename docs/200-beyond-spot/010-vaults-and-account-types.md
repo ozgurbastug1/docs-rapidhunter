@@ -97,7 +97,7 @@ When a profile spans two exchanges, "BTC here" and "BTC there" have to be the sa
 
 **When a name is missing.** If the other vault has no name known to be the asset, readings of it there are unknown, and an order there is refused with a message naming the asset and the vault. Add the pair under `symbolMatchings` to tell the strategy which name is meant. To go by spelling and your own maps alone, set `matchAuto` to `false`.
 
-A name your default vault trades as a coin of its own is never taken for another one: where it lists both `SATS` and `1000SATS`, another vault's `1000SATS` is followed as `1000SATS`, and `SATS` has no name there.
+One holding is never counted twice: where your default vault lists both `SATS` and `1000SATS` as one coin, another vault's `1000SATS` is followed as `1000SATS`, and `SATS` has no name there. The same spelling alone does not join two coins: where another vault's `HOT` is a different coin from your default vault's `HOT`, the two are counted apart.
 
 The currencies in `markets` follow the same names: a portfolio asset `TRY` is `TL` on a vault whose venue calls it that.
 
